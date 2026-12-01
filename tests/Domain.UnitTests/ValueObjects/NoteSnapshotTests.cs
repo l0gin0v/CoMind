@@ -107,6 +107,14 @@ public class NoteSnapshotTests
         snapshot.IsDeleted.Should().BeTrue();
         snapshot.DeletedAt.Should().Be(deletedAt);
     }
+    
+    [Fact]
+    public void Create_Throws_WhenTagIdIsEmpty()
+    {
+        var act = () => Create(Guid.Empty);
+
+        act.Should().Throw<DomainException>();
+    }
 
     [Fact]
     public void Equals_ReturnsTrue_ForIdenticalSnapshots()

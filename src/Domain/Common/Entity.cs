@@ -17,8 +17,11 @@ public abstract class Entity
         _domainEvents.Add(domainEvent);
     }
 
-    public void RemoveDomainEvent(Event domainEvent) =>
+    public void RemoveDomainEvent(Event domainEvent)
+    {
+        ArgumentNullException.ThrowIfNull(domainEvent);
         _domainEvents.Remove(domainEvent);
+    }
 
     public void ClearDomainEvents() => _domainEvents.Clear();
 }

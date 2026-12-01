@@ -32,6 +32,9 @@ public sealed class NoteSnapshot : ValueObject
         if (isDeleted != deletedAt.HasValue)
             throw new DomainException("Состояние удаления должно соответствовать дате удаления.");
         
+        if (tagId == Guid.Empty)
+            throw new DomainException("Идентификатор метки указан некорректно.");
+        
         Title = title;
         Content = content;
         TagId = tagId;

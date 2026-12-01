@@ -43,9 +43,9 @@ public sealed class CommentSnapshot : ValueObject
         if (isDeleted != deletedAt.HasValue)
             throw new DomainException("Состояние удаления должно соответствовать дате удаления.");
         
-        Content = content.Trim();
+        Content = content;
         NoteId = noteId;
-        AuthorId = authorId;
+        AuthorId = authorId.Trim();
         IsDeleted = isDeleted;
         CreatedAt = createdAt;
         CreatedBy = createdBy;

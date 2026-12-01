@@ -1,4 +1,3 @@
-
 using CoMind.Domain.Entities;
 using CoMind.Domain.Events;
 using CoMind.Domain.Exceptions;
@@ -62,7 +61,27 @@ public class TagTests
             .Single();
 
         evt.NameValue.Should().Be("c#");
-        evt.TagUserId.Should().Be("user-1");
+        evt.UserId.Should().Be("user-1");
+    }
+    
+    [Fact]
+    public void Create_TrimsUserId()
+    {
+        var tag = Tag.Create("  user-1  ", "C#");
+
+        tag.UserId.Should().Be("user-1");
+    }
+
+    [Fact]
+    public void Create_RaisesTagCreatedEventWithTrimmedUserId()
+    {
+        var tag = Tag.Create("  user-1  ", "C#");
+
+        var evt = tag.DomainEvents
+            .OfType<TagCreatedEvent>()
+            .Single();
+
+        evt.UserId.Should().Be("user-1");
     }
 
     // ===== Rename =====
@@ -106,6 +125,17 @@ public class TagTests
         var tag = Tag.Create("user-1", "старое");
 
         var act = () => tag.Rename(name!);
+
+        act.Should().Throw<DomainException>();
+    }
+    
+    [Fact]
+    public void Rename_WhenDeleted_Throws()
+    {
+        var tag = Tag.Create("user-1", "C#");
+        tag.Delete("user-1");
+
+        var act = () => tag.Rename("Java");
 
         act.Should().Throw<DomainException>();
     }
@@ -161,5 +191,220 @@ public class TagTests
         var act = () => tag.ChangeColor(null);
 
         act.Should().Throw<DomainException>();
+    }
+    
+    [Fact]
+    public void ChangeColor_WhenDeleted_Throws()
+    {
+        var tag = Tag.Create("user-1", "C#", Color.Red);
+        tag.Delete("user-1");
+
+        var act = () => tag.ChangeColor(Color.Blue);
+
+        act.Should().Throw<DomainException>();
+    }
+    
+    // ===== Delete =====
+    
+    [Fact]
+    public void Delete_ByOwner_SoftDeletesTag()
+    {
+        var tag = Tag.Create("user-1", "C#");
+
+        tag.Delete("user-1");
+
+        tag.IsDeleted.Should().BeTrue();
+        tag.DeletedAt.Should().NotBeNull();
+        tag.DeletedBy.Should().Be("user-1");
+    }
+
+    [Fact]
+    public void Delete_TrimsDeletedBy()
+    {
+        var tag = Tag.Create("user-1", "C#");
+
+        tag.Delete("  user-1  ");
+
+        tag.DeletedBy.Should().Be("user-1");
+    }
+
+    [Fact]
+    public void Delete_ByAnotherUser_Throws()
+    {
+        var tag = Tag.Create("user-1", "C#");
+
+        var act = () => tag.Delete("user-2");
+
+        act.Should().Throw<DomainException>();
+        tag.IsDeleted.Should().BeFalse();
+        tag.DeletedAt.Should().BeNull();
+        tag.DeletedBy.Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Delete_WithEmptyDeletedBy_Throws(string? deletedBy)
+    {
+        var tag = Tag.Create("user-1", "C#");
+
+        var act = () => tag.Delete(deletedBy!);
+
+        act.Should().Throw<DomainException>();
+        tag.IsDeleted.Should().BeFalse();
+    }
+
+    [Fact]
+    public void Delete_WhenAlreadyDeleted_Throws()
+    {
+        var tag = Tag.Create("user-1", "C#");
+        tag.Delete("user-1");
+
+        var act = () => tag.Delete("user-1");
+
+        act.Should().Throw<DomainException>();
+    }
+    
+    // ===== Restore =====
+    
+    [Fact]
+    public void Restore_ByOwner_ClearsDeletionData()
+    {
+        var tag = Tag.Create("user-1", "C#");
+        tag.Delete("user-1");
+
+        tag.Restore("user-1");
+
+        tag.IsDeleted.Should().BeFalse();
+        tag.DeletedAt.Should().BeNull();
+        tag.DeletedBy.Should().BeNull();
+    }
+
+    [Fact]
+    public void Restore_TrimsRestoredBy()
+    {
+        var tag = Tag.Create("user-1", "C#");
+        tag.Delete("user-1");
+
+        tag.Restore("  user-1  ");
+
+        tag.IsDeleted.Should().BeFalse();
+    }
+
+    [Fact]
+    public void Restore_ByAnotherUser_Throws()
+    {
+        var tag = Tag.Create("user-1", "C#");
+        tag.Delete("user-1");
+
+        var deletedAt = tag.DeletedAt;
+        var deletedBy = tag.DeletedBy;
+
+        var act = () => tag.Restore("user-2");
+
+        act.Should().Throw<DomainException>();
+        tag.IsDeleted.Should().BeTrue();
+        tag.DeletedAt.Should().Be(deletedAt);
+        tag.DeletedBy.Should().Be(deletedBy);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Restore_WithEmptyRestoredBy_Throws(string? restoredBy)
+    {
+        var tag = Tag.Create("user-1", "C#");
+        tag.Delete("user-1");
+
+        var act = () => tag.Restore(restoredBy!);
+
+        act.Should().Throw<DomainException>();
+        tag.IsDeleted.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Restore_WhenNotDeleted_Throws()
+    {
+        var tag = Tag.Create("user-1", "C#");
+
+        var act = () => tag.Restore("user-1");
+
+        act.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void Restore_AllowsEditingAgain()
+    {
+        var tag = Tag.Create("user-1", "C#");
+        tag.Delete("user-1");
+
+        tag.Restore("user-1");
+        tag.Rename("Java");
+
+        tag.Name.Value.Should().Be("java");
+    }
+    
+    // ===== ApplyServerVersion =====
+    
+    [Fact]
+    public void ApplyServerVersion_WithNextVersion_UpdatesSyncVersion()
+    {
+        var tag = Tag.Create("user-1", "C#");
+
+        tag.ApplyServerVersion(SyncVersion.From(1));
+
+        tag.SyncVersion.Value.Should().Be(1);
+    }
+
+    [Fact]
+    public void ApplyServerVersion_WithSequentialVersions_UpdatesSyncVersion()
+    {
+        var tag = Tag.Create("user-1", "C#");
+
+        for (long version = 1; version <= 5; version++)
+            tag.ApplyServerVersion(SyncVersion.From(version));
+
+        tag.ApplyServerVersion(SyncVersion.From(6));
+
+        tag.SyncVersion.Value.Should().Be(6);
+    }
+    
+    [Fact]
+    public void ApplyServerVersion_WithNull_Throws()
+    {
+        var tag = Tag.Create("user-1", "C#");
+
+        var act = () => tag.ApplyServerVersion(null!);
+
+        act.Should().Throw<ArgumentNullException>();
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(2)]
+    public void ApplyServerVersion_WithUnexpectedVersion_Throws(long version)
+    {
+        var tag = Tag.Create("user-1", "C#");
+
+        var act = () => tag.ApplyServerVersion(SyncVersion.From(version));
+
+        act.Should().Throw<DomainException>();
+        tag.SyncVersion.Value.Should().Be(0);
+    }
+    
+    [Fact]
+    public void ApplyServerVersion_WithLowerVersion_Throws()
+    {
+        var tag = Tag.Create("user-1", "C#");
+
+        for (long version = 1; version <= 5; version++)
+            tag.ApplyServerVersion(SyncVersion.From(version));
+
+        var act = () => tag.ApplyServerVersion(SyncVersion.From(4));
+
+        act.Should().Throw<DomainException>();
+        tag.SyncVersion.Value.Should().Be(5);
     }
 }

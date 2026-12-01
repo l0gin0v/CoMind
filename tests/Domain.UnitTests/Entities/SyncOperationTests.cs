@@ -260,6 +260,25 @@ public class SyncOperationTests
         Assert.Equal(secondAttemptAt, operation.LastAttemptAt);
         Assert.Equal(SyncStatus.InProgress, operation.Status);
     }
+    
+    
+    [Fact]
+    public void MarkInProgress_ShouldRejectMaxAttemptCountWithoutChangingState()
+    {
+        var operation = CreateNoteOperation();
+        
+        typeof(SyncOperation)
+            .GetProperty(nameof(SyncOperation.AttemptCount))!
+            .SetValue(operation, int.MaxValue);
+
+        var attemptedAt = DateTimeOffset.UtcNow;
+
+        Assert.Throws<DomainException>(() => operation.MarkInProgress(attemptedAt));
+
+        Assert.Equal(SyncStatus.Pending, operation.Status);
+        Assert.Equal(int.MaxValue, operation.AttemptCount);
+        Assert.Null(operation.LastAttemptAt);
+    }
 
     [Fact]
     public void MarkCompleted_ShouldSetCompletedStatus()

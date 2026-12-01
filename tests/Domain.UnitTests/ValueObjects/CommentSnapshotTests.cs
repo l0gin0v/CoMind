@@ -103,6 +103,22 @@ public class CommentSnapshotTests
         snapshot.IsDeleted.Should().BeTrue();
         snapshot.DeletedAt.Should().Be(deletedAt);
     }
+    
+    [Fact]
+    public void Create_PreservesInternalWhitespace()
+    {
+        var snapshot = Create("  First   second  ");
+
+        snapshot.Content.Should().Be("First   second");
+    }
+    
+    [Fact]
+    public void Create_TrimsAuthorId()
+    {
+        var snapshot = Create(authorId: "  user-1  ");
+
+        snapshot.AuthorId.Should().Be("user-1");
+    }
 
     [Fact]
     public void Equals_ReturnsTrue_ForIdenticalSnapshots()

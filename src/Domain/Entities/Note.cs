@@ -28,7 +28,7 @@ public class Note : AuditableEntity, ISyncable
 
         var note = new Note
         {
-            UserId = userId,
+            UserId = userId.Trim(),
             Title = NoteTitle.Create(title),
             Content = NoteContent.Create(content)
         };
@@ -68,7 +68,7 @@ public class Note : AuditableEntity, ISyncable
 
         ArgumentNullException.ThrowIfNull(tag);
 
-        if (tag.UserId != UserId)
+        if (!string.Equals(tag.UserId.Trim(), UserId.Trim(), StringComparison.Ordinal))
             throw new DomainException("Нельзя назначить заметке тег другого пользователя.");
         
         if (tag.IsDeleted)
@@ -100,17 +100,49 @@ public class Note : AuditableEntity, ISyncable
         if (string.IsNullOrWhiteSpace(deletedBy))
             throw new DomainException("Необходимо указать пользователя.");
 
+        deletedBy = deletedBy.Trim();
+
+        if (!string.Equals(deletedBy, UserId.Trim(), StringComparison.Ordinal))
+            throw new DomainException("Удалить заметку может только её владелец.");
+
         DeletedAt = DateTimeOffset.UtcNow;
         DeletedBy = deletedBy;
     }
 
-    public void Restore()
+    public void Restore(string restoredBy)
     {
         if (!IsDeleted)
             throw new DomainException("Заметка не удалена.");
 
+        if (string.IsNullOrWhiteSpace(restoredBy))
+            throw new DomainException("Необходимо указать пользователя.");
+
+        restoredBy = restoredBy.Trim();
+
+        if (!string.Equals(
+                restoredBy,
+                UserId.Trim(),
+                StringComparison.Ordinal))
+        {
+            throw new DomainException(
+                "Восстановить заметку может только её владелец.");
+        }
+
         DeletedAt = null;
         DeletedBy = null;
+    }
+    
+    public void ApplyServerVersion(SyncVersion newVersion)
+    {
+        ArgumentNullException.ThrowIfNull(newVersion);
+
+        if (_syncVersion.Value == long.MaxValue)
+            throw new DomainException("Достигнуто максимальное значение версии синхронизации.");
+
+        if (newVersion.Value != _syncVersion.Value + 1)
+            throw new DomainException("Новая версия синхронизации должна увеличиваться ровно на единицу.");
+
+        _syncVersion = newVersion;
     }
 
     private void EnsureNotDeleted()

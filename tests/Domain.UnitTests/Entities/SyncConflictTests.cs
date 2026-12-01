@@ -266,6 +266,50 @@ public class SyncConflictTests
 
         Assert.Equal(OwnerId, conflict.ResolvedBy);
     }
+    
+    [Fact]
+    public void ResolveLocal_ShouldSelectLocalTagSnapshot()
+    {
+        var conflict = CreateTagConflict();
+
+        conflict.ResolveLocal(OwnerId, DateTimeOffset.UtcNow);
+
+        Assert.Equal(conflict.LocalTagSnapshot, conflict.ResolvedTagSnapshot);
+        Assert.Equal(ConflictStatus.Resolved, conflict.Status);
+        Assert.Equal(ConflictResolutionType.Local, conflict.ResolutionType);
+    }
+
+    [Fact]
+    public void ResolveLocal_ShouldSelectLocalCommentSnapshot()
+    {
+        var conflict = CreateCommentConflict();
+
+        conflict.ResolveLocal(OwnerId, DateTimeOffset.UtcNow);
+
+        Assert.Equal(conflict.LocalCommentSnapshot, conflict.ResolvedCommentSnapshot);
+        Assert.Equal(ConflictStatus.Resolved, conflict.Status);
+        Assert.Equal(ConflictResolutionType.Local, conflict.ResolutionType);
+    }
+    
+    [Fact]
+    public void ResolveLocal_ShouldRejectAnotherUser()
+    {
+        var conflict = CreateNoteConflict();
+
+        Assert.Throws<DomainException>(() =>
+            conflict.ResolveLocal(OtherUserId, DateTimeOffset.UtcNow));
+
+        Assert.Equal(ConflictStatus.Pending, conflict.Status);
+    }
+    
+    [Fact]
+    public void ResolveLocal_ShouldRejectNullOwner()
+    {
+        var conflict = CreateNoteConflict();
+
+        Assert.Throws<DomainException>(() =>
+            conflict.ResolveLocal(null!, DateTimeOffset.UtcNow));
+    }
 
     [Fact]
     public void ResolveServer_ShouldSelectServerSnapshot()
@@ -280,6 +324,30 @@ public class SyncConflictTests
         Assert.Equal(conflict.ServerTagSnapshot, conflict.ResolvedTagSnapshot);
         Assert.Equal(OwnerId, conflict.ResolvedBy);
         Assert.Equal(resolvedAt, conflict.ResolvedAt);
+    }
+    
+    [Fact]
+    public void ResolveServer_ShouldSelectServerNoteSnapshot()
+    {
+        var conflict = CreateNoteConflict();
+
+        conflict.ResolveServer(OwnerId, DateTimeOffset.UtcNow);
+
+        Assert.Equal(conflict.ServerNoteSnapshot, conflict.ResolvedNoteSnapshot);
+        Assert.Equal(ConflictStatus.Resolved, conflict.Status);
+        Assert.Equal(ConflictResolutionType.Server, conflict.ResolutionType);
+    }
+
+    [Fact]
+    public void ResolveServer_ShouldSelectServerCommentSnapshot()
+    {
+        var conflict = CreateCommentConflict();
+
+        conflict.ResolveServer(OwnerId, DateTimeOffset.UtcNow);
+
+        Assert.Equal(conflict.ServerCommentSnapshot, conflict.ResolvedCommentSnapshot);
+        Assert.Equal(ConflictStatus.Resolved, conflict.Status);
+        Assert.Equal(ConflictResolutionType.Server, conflict.ResolutionType);
     }
 
     [Fact]
@@ -347,17 +415,34 @@ public class SyncConflictTests
 
         Assert.Equal(ConflictStatus.Pending, conflict.Status);
     }
-
+    
     [Fact]
-    public void ResolveLocal_ShouldRejectAnotherUser()
+    public void ResolveMergedNote_ShouldUseProvidedSnapshot()
     {
         var conflict = CreateNoteConflict();
+        var merged = CreateNoteSnapshot("Merged");
 
-        Assert.Throws<DomainException>(() =>
-            conflict.ResolveLocal(OtherUserId, DateTimeOffset.UtcNow));
+        conflict.ResolveMerged(merged, OwnerId, DateTimeOffset.UtcNow);
 
-        Assert.Equal(ConflictStatus.Pending, conflict.Status);
+        Assert.Equal(merged, conflict.ResolvedNoteSnapshot);
+        Assert.Equal(ConflictStatus.Resolved, conflict.Status);
+        Assert.Equal(ConflictResolutionType.Merged, conflict.ResolutionType);
     }
+
+    [Fact]
+    public void ResolveMergedTag_ShouldUseProvidedSnapshot()
+    {
+        var conflict = CreateTagConflict();
+        var merged = CreateTagSnapshot("Merged");
+
+        conflict.ResolveMerged(merged, OwnerId, DateTimeOffset.UtcNow);
+
+        Assert.Equal(merged, conflict.ResolvedTagSnapshot);
+        Assert.Equal(ConflictStatus.Resolved, conflict.Status);
+        Assert.Equal(ConflictResolutionType.Merged, conflict.ResolutionType);
+    }
+
+    
 
     [Fact]
     public void ResolveServer_ShouldRejectAnotherUser()
@@ -382,15 +467,6 @@ public class SyncConflictTests
                 DateTimeOffset.UtcNow));
 
         Assert.Equal(ConflictStatus.Pending, conflict.Status);
-    }
-
-    [Fact]
-    public void ResolveLocal_ShouldRejectNullOwner()
-    {
-        var conflict = CreateNoteConflict();
-
-        Assert.Throws<DomainException>(() =>
-            conflict.ResolveLocal(null!, DateTimeOffset.UtcNow));
     }
 
     [Fact]

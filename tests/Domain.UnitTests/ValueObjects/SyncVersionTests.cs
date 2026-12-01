@@ -57,12 +57,7 @@ public class SyncVersionTests
     {
         var version = SyncVersion.From(long.MaxValue);
 
-        Assert.Throws<DomainException>(
-            () =>
-            {
-                version.Increment();
-                return version;
-            });
+        Assert.Throws<DomainException>(version.Increment);
     }
 
     [Fact]
