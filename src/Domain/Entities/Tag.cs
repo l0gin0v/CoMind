@@ -31,6 +31,19 @@ public class Tag : AuditableEntity, ISyncable
 
         return tag;
     }
+    
+    public void Update(string name, Color? color)
+    {
+        EnsureNotDeleted();
+
+        var newName = TagName.Create(name);
+
+        if (Name == newName && Equals(Color, color))
+            throw new DomainException("Новые значения должны отличаться от текущих.");
+
+        Name = newName;
+        Color = color;
+    }
 
     public void Rename(string name)
     {

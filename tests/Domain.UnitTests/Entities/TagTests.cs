@@ -83,6 +83,99 @@ public class TagTests
 
         evt.UserId.Should().Be("user-1");
     }
+    
+    // ===== Update =====
+
+    [Fact]
+    public void Update_WithNewNameAndColor_UpdatesBoth()
+    {
+        var tag = Tag.Create("user-1", "C#", Color.Red);
+
+        tag.Update("Java", Color.Blue);
+
+        tag.Name.Value.Should().Be("java");
+        tag.Color.Should().Be(Color.Blue);
+    }
+
+    [Fact]
+    public void Update_WithNewNameAndNullColor_RemovesColor()
+    {
+        var tag = Tag.Create("user-1", "C#", Color.Red);
+
+        tag.Update("Java", null);
+
+        tag.Name.Value.Should().Be("java");
+        tag.Color.Should().BeNull();
+    }
+
+    [Fact]
+    public void Update_WithSameNameAndColor_Throws()
+    {
+        var tag = Tag.Create("user-1", "C#", Color.Red);
+
+        var act = () => tag.Update("c#", Color.Red);
+
+        act.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void Update_WithSameNameAndDifferentColor_UpdatesColor()
+    {
+        var tag = Tag.Create("user-1", "C#", Color.Red);
+
+        tag.Update("C#", Color.Blue);
+
+        tag.Name.Value.Should().Be("c#");
+        tag.Color.Should().Be(Color.Blue);
+    }
+
+    [Fact]
+    public void Update_WithDifferentNameAndSameColor_UpdatesName()
+    {
+        var tag = Tag.Create("user-1", "C#", Color.Red);
+
+        tag.Update("Java", Color.Red);
+
+        tag.Name.Value.Should().Be("java");
+        tag.Color.Should().Be(Color.Red);
+    }
+
+    [Fact]
+    public void Update_WithSameNameAndBothColorsNull_Throws()
+    {
+        var tag = Tag.Create("user-1", "C#");
+
+        var act = () => tag.Update("c#", null);
+
+        act.Should().Throw<DomainException>();
+    }
+
+    [Fact]
+    public void Update_WithInvalidName_Throws()
+    {
+        var tag = Tag.Create("user-1", "C#", Color.Red);
+
+        var act = () => tag.Update("", Color.Blue);
+
+        act.Should().Throw<DomainException>();
+
+        tag.Name.Value.Should().Be("c#");
+        tag.Color.Should().Be(Color.Red);
+    }
+
+    [Fact]
+    public void Update_WhenDeleted_Throws()
+    {
+        var tag = Tag.Create("user-1", "C#", Color.Red);
+        tag.Delete("user-1");
+
+        var act = () => tag.Update("Java", Color.Blue);
+
+        act.Should().Throw<DomainException>();
+
+        tag.Name.Value.Should().Be("c#");
+        tag.Color.Should().Be(Color.Red);
+    }
 
     // ===== Rename =====
 
