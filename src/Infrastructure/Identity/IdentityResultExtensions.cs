@@ -1,5 +1,4 @@
-﻿using CoMind.Application.Common.Models;
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 
 namespace CoMind.Infrastructure.Identity;
 

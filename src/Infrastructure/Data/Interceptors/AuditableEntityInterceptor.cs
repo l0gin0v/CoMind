@@ -1,6 +1,4 @@
-﻿using CoMind.Application.Common.Interfaces;
-using CoMind.Domain.Common;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace CoMind.Infrastructure.Data.Interceptors;
