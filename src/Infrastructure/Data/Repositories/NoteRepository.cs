@@ -30,6 +30,6 @@ public class NoteRepository(ApplicationDbContext context) : INoteRepository
 
     public void Update(Note note)
     {
-        context.Notes.Update(note);
+        context.Entry(note).State = EntityState.Modified;
     }
 }
