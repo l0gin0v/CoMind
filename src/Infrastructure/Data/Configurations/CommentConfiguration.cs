@@ -27,7 +27,8 @@ public class CommentConfiguration : IEntityTypeConfiguration<Comment>
             .HasConversion(
                 version => version.Value,
                 value => SyncVersion.From(value))
-            .IsRequired();
+            .IsRequired()
+            .IsConcurrencyToken();
 
         builder.HasIndex(c => c.NoteId);
         builder.HasIndex(c => c.AuthorId);

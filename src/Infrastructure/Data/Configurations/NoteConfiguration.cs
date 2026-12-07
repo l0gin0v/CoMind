@@ -39,7 +39,8 @@ public class NoteConfiguration : IEntityTypeConfiguration<Note>
             .HasConversion(
                 version => version.Value,
                 value => SyncVersion.From(value))
-            .IsRequired();
+            .IsRequired()
+            .IsConcurrencyToken();
 
         builder.HasIndex(n => n.UserId);
         builder.HasIndex(n => n.TagId);

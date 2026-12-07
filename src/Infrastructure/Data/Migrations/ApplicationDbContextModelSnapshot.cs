@@ -53,6 +53,7 @@ namespace CoMind.Infrastructure.Data.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<long>("SyncVersion")
+                        .IsConcurrencyToken()
                         .HasColumnType("bigint");
 
                     b.Property<DateTimeOffset>("UpdatedAt")
@@ -93,6 +94,7 @@ namespace CoMind.Infrastructure.Data.Migrations
                         .HasColumnType("text");
 
                     b.Property<long>("SyncVersion")
+                        .IsConcurrencyToken()
                         .HasColumnType("bigint");
 
                     b.Property<Guid?>("TagId")
@@ -150,6 +152,7 @@ namespace CoMind.Infrastructure.Data.Migrations
                         .HasColumnType("character varying(50)");
 
                     b.Property<long>("SyncVersion")
+                        .IsConcurrencyToken()
                         .HasColumnType("bigint");
 
                     b.Property<DateTimeOffset>("UpdatedAt")
@@ -167,6 +170,49 @@ namespace CoMind.Infrastructure.Data.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("Tags");
+                });
+
+            modelBuilder.Entity("CoMind.Infrastructure.Data.Entities.ProcessedSyncOperationEntity", b =>
+                {
+                    b.Property<Guid>("OperationId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ErrorCode")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("PayloadHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character(64)")
+                        .IsFixedLength();
+
+                    b.Property<DateTimeOffset>("ProcessedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("ServerVersion")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.HasKey("OperationId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("ProcessedSyncOperations", (string)null);
                 });
 
             modelBuilder.Entity("CoMind.Infrastructure.Identity.ApplicationUser", b =>

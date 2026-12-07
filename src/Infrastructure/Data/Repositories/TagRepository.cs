@@ -38,6 +38,6 @@ public class TagRepository(ApplicationDbContext context) : ITagRepository
 
     public void Update(Tag tag)
     {
-        context.Tags.Update(tag);
+        context.Entry(tag).State = EntityState.Modified;
     }
 }

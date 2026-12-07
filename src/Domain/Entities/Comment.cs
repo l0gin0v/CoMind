@@ -15,8 +15,9 @@ public class Comment : AuditableEntity, ISyncable
     public SyncVersion SyncVersion => _syncVersion;
 
     private Comment() { }
+    private Comment(Guid? id) : base(id) { }
 
-    public static Comment Create(Note note, string authorId, string content)
+    public static Comment Create(Note note, string authorId, string content, Guid? id = null)
     {
         ArgumentNullException.ThrowIfNull(note);
 
@@ -35,12 +36,12 @@ public class Comment : AuditableEntity, ISyncable
         if (content.Length > 2000)
             throw new DomainException("Комментарий не может превышать 2000 символов.");
 
-        var comment = new Comment
+        var comment = new Comment(id)
         {
             NoteId = note.Id,
             Note = note,
             AuthorId = authorId,
-            Content = content
+            Content = content,
         };
 
         comment.AddDomainEvent(

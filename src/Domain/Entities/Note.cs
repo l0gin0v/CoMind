@@ -17,16 +17,18 @@ public class Note : AuditableEntity, ISyncable
     public SyncVersion SyncVersion => _syncVersion;
 
     private Note() { }
+    private Note(Guid? id) : base(id) { }
 
     public static Note Create(
         string userId,
         string title,
-        string content)
+        string content,
+        Guid? id = null)
     {
         if (string.IsNullOrWhiteSpace(userId))
             throw new DomainException("Необходимо указать пользователя.");
 
-        var note = new Note
+        var note = new Note(id)
         {
             UserId = userId.Trim(),
             Title = NoteTitle.Create(title),

@@ -2,6 +2,8 @@
 
 public abstract class AuditableEntity : Entity
 {
+    protected AuditableEntity(Guid? id = null) : base(id) { }
+    
     public DateTimeOffset CreatedAt { get; set; }
 
     public string? CreatedBy { get; set; }

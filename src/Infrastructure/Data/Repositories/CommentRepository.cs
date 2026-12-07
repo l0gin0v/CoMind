@@ -30,6 +30,6 @@ public class CommentRepository(ApplicationDbContext context) : ICommentRepositor
 
     public void Update(Comment comment)
     {
-        context.Comments.Update(comment);
+        context.Entry(comment).State = EntityState.Modified;
     }
 }

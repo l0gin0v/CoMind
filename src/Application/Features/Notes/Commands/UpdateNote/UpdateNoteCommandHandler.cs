@@ -51,6 +51,17 @@ public sealed class UpdateNoteCommandHandler(
 
             if (newTag is null)
                 throw new KeyNotFoundException("Тег не найден.");
+            
+            if (!string.Equals(
+                    newTag.UserId,
+                    userId.Trim(),
+                    StringComparison.Ordinal))
+            {
+                throw new UnauthorizedAccessException();
+            }
+
+            if (newTag.IsDeleted)
+                throw new InvalidOperationException("Нельзя назначить удалённый тег.");
         }
 
         if (titleChanged)

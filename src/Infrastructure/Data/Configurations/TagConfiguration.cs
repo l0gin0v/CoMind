@@ -32,7 +32,8 @@ public class TagConfiguration : IEntityTypeConfiguration<Tag>
             .HasConversion(
                 version => version.Value,
                 value => SyncVersion.From(value))
-            .IsRequired();
+            .IsRequired()
+            .IsConcurrencyToken();
 
         builder.HasIndex(t => t.UserId);
     }
