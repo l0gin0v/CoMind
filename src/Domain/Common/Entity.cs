@@ -4,7 +4,15 @@ namespace CoMind.Domain.Common;
 
 public abstract class Entity
 {
-    public Guid Id { get; private set; } = Guid.NewGuid();
+    public Guid Id { get; private set; }
+
+    protected Entity(Guid? id = null)
+    {
+        if (id == Guid.Empty)
+            throw new DomainException("Идентификатор сущности не может быть пустым.");
+
+        Id = id ?? Guid.NewGuid();
+    }
 
     private readonly List<Event> _domainEvents = [];
 

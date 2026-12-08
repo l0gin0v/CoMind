@@ -13,13 +13,14 @@ public class Tag : AuditableEntity, ISyncable
     public SyncVersion SyncVersion => _syncVersion;
 
     private Tag() { }
+    private Tag(Guid? id) : base(id) { }
 
-    public static Tag Create(string userId, string name, Color? color = null)
+    public static Tag Create(string userId, string name, Color? color = null, Guid? id = null)
     {
         if (string.IsNullOrWhiteSpace(userId))
             throw new DomainException("Необходимо указать пользователя.");
 
-        var tag = new Tag
+        var tag = new Tag(id)
         {
             UserId = userId.Trim(),
             Name = TagName.Create(name),
@@ -30,6 +31,19 @@ public class Tag : AuditableEntity, ISyncable
             new TagCreatedEvent(tag.Id, tag.Name.Value, tag.UserId));
 
         return tag;
+    }
+    
+    public void Update(string name, Color? color)
+    {
+        EnsureNotDeleted();
+
+        var newName = TagName.Create(name);
+
+        if (Name == newName && Equals(Color, color))
+            throw new DomainException("Новые значения должны отличаться от текущих.");
+
+        Name = newName;
+        Color = color;
     }
 
     public void Rename(string name)

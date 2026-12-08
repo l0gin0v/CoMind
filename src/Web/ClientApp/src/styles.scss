@@ -345,3 +345,292 @@ button.danger,
 .error {
   color: var(--pico-del-color);
 }
+
+
+/* Notes workspace */
+
+.notes-workspace {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 1.5rem;
+  min-height: calc(100vh - var(--header-height) - 4rem);
+}
+
+.notes-sidebar {
+  min-width: 0;
+  border-right: 1px solid var(--pico-muted-border-color);
+  padding-right: 1rem;
+}
+
+.notes-sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+
+  h2 {
+    margin: 0;
+    font-size: 1.1rem;
+  }
+}
+
+.notes-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+
+  li {
+    margin-bottom: 0.25rem;
+  }
+}
+
+.notes-list-item {
+  width: 100%;
+  margin: 0;
+  padding: 0.65rem 0.75rem;
+  text-align: left;
+  border: none;
+  background: transparent;
+  color: var(--pico-color);
+  box-shadow: none;
+
+  &[aria-current="true"] {
+    background: var(--pico-primary-background);
+    color: var(--pico-primary-inverse);
+  }
+
+  &:hover:not([aria-current="true"]) {
+    background: var(--pico-card-sectioning-background-color);
+  }
+}
+
+.notes-editor {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1rem;
+}
+
+.notes-title-input {
+  margin: 0;
+  padding: 0.5rem 0;
+  border: none;
+  border-bottom: 1px solid var(--pico-muted-border-color);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  font-family: var(--pico-font-family-headings);
+  font-size: 1.8rem;
+  font-weight: 600;
+
+  &:focus {
+    box-shadow: none;
+    border-bottom-color: var(--pico-primary);
+  }
+}
+
+.notes-content-input {
+  flex: 1;
+  min-height: 400px;
+  resize: vertical;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  line-height: 1.7;
+
+  &:focus {
+    box-shadow: none;
+  }
+}
+
+.notes-empty {
+  align-items: center;
+  justify-content: center;
+  color: var(--pico-muted-color);
+}
+
+@media (max-width: 767px) {
+  .notes-workspace {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .notes-sidebar {
+    border-right: none;
+    border-bottom: 1px solid var(--pico-muted-border-color);
+    padding-right: 0;
+    padding-bottom: 1rem;
+  }
+
+  .notes-list {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+
+    li {
+      flex-shrink: 0;
+    }
+  }
+
+  .notes-list-item {
+    width: auto;
+  }
+}
+
+.notes-mode-switch {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.75rem;
+}
+
+.notes-mode-switch button {
+  flex: 1;
+}
+
+.notes-mode-switch button.active {
+  font-weight: 600;
+  border-color: var(--pico-primary);
+}
+
+.notes-archived-content {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+}
+
+
+.tags-sidebar {
+  width: 180px;
+  min-width: 180px;
+  padding: 1rem;
+  border-right: 1px solid var(--pico-muted-border-color);
+}
+
+.tags-sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.tags-sidebar-header h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.tags-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.tag-list-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0;
+  overflow-wrap: anywhere;
+}
+
+.tag-color {
+  width: 10px;
+  height: 10px;
+  min-width: 10px;
+  border-radius: 50%;
+}
+
+.tag-create-form {
+  display: grid;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.tag-create-form label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tag-create-form input[type="color"] {
+  width: 45px;
+  height: 32px;
+  padding: 2px;
+}
+
+.tag-form-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.tag-form-actions button {
+  flex: 1;
+  padding: 0.4rem;
+  font-size: 0.85rem;
+}
+
+.tags-empty {
+  color: var(--pico-muted-color);
+  font-size: 0.85rem;
+}
+
+.tags-archive-toggle {
+  width: 100%;
+  margin: 0.5rem 0;
+  padding: 0.4rem;
+  text-align: left;
+  background: transparent;
+  border: none;
+  color: var(--pico-muted-color);
+  font-size: 0.85rem;
+}
+
+.tag-list-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0;
+}
+
+.tag-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tag-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.3rem;
+  background: transparent;
+  border: none;
+  color: var(--pico-muted-color);
+}
+
+.tag-action:hover {
+  color: var(--pico-primary);
+}
+
+.tag-edit-form {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  align-items: center;
+  gap: 0.3rem;
+  width: 100%;
+}
+
+.tag-edit-form input,
+.tag-edit-form select {
+  min-width: 0;
+  margin: 0;
+  padding: 0.35rem;
+  font-size: 0.8rem;
+}
+
+.tag-edit-form button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.3rem;
+}
