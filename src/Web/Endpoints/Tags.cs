@@ -15,6 +15,8 @@ public class Tags : IEndpointGroup
     public static void Map(RouteGroupBuilder groupBuilder)
     {
         groupBuilder.RequireAuthorization();
+        
+        groupBuilder.AddEndpointFilter<AntiforgeryEndpointFilter>();
 
         groupBuilder.MapGet("/", GetTags)
             .WithName("GetTags")
@@ -30,15 +32,18 @@ public class Tags : IEndpointGroup
 
         groupBuilder.MapPut("/{id:guid}", UpdateTag)
             .WithName("UpdateTag")
-            .WithSummary("Update a tag");
+            .WithSummary("Update a tag")
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         groupBuilder.MapDelete("/{id:guid}", DeleteTag)
             .WithName("DeleteTag")
-            .WithSummary("Archive a tag");
+            .WithSummary("Archive a tag")
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         groupBuilder.MapPost("/{id:guid}/restore", RestoreTag)
             .WithName("RestoreTag")
-            .WithSummary("Restore an archived tag");
+            .WithSummary("Restore an archived tag")
+            .ProducesProblem(StatusCodes.Status404NotFound);
     }
 
     private static async Task<Ok<IReadOnlyList<TagDto>>> GetTags(
@@ -66,34 +71,34 @@ public class Tags : IEndpointGroup
         return TypedResults.Created($"/api/Tags/{id}", id);
     }
 
-    private static async Task<IResult> UpdateTag(
+    private static async Task<Results<NoContent, BadRequest>> UpdateTag(
         Guid id,
         ISender sender,
         [FromBody] UpdateTagCommand command,
         CancellationToken cancellationToken)
     {
         if (id != command.TagId)
-            return Results.BadRequest();
+            return TypedResults.BadRequest();
 
         await sender.Send(command, cancellationToken);
-        return Results.NoContent();
+        return TypedResults.NoContent();
     }
 
-    private static async Task<IResult> DeleteTag(
+    private static async Task<NoContent> DeleteTag(
         Guid id,
         ISender sender,
         CancellationToken cancellationToken)
     {
         await sender.Send(new DeleteTagCommand(id), cancellationToken);
-        return Results.NoContent();
+        return TypedResults.NoContent();
     }
 
-    private static async Task<IResult> RestoreTag(
+    private static async Task<NoContent> RestoreTag(
         Guid id,
         ISender sender,
         CancellationToken cancellationToken)
     {
         await sender.Send(new RestoreTagCommand(id), cancellationToken);
-        return Results.NoContent();
+        return TypedResults.NoContent();
     }
 }

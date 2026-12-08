@@ -5,16 +5,18 @@ export function NoteEditor({
                                tags = [],
                                onSave,
                                onArchive,
-                               isSaving,
                            }) {
     const [title, setTitle] = useState(note?.title ?? '');
     const [content, setContent] = useState(note?.content ?? '');
     const [tagId, setTagId] = useState(note?.tagId ?? '');
+    const [isSaving, setIsSaving] = useState(false);
+    const [error, setError] = useState('');
 
     useEffect(() => {
         setTitle(note?.title ?? '');
         setContent(note?.content ?? '');
         setTagId(note?.tagId ?? '');
+        setError('');
     }, [note?.id, note?.title, note?.content, note?.tagId]);
 
     if (!note) {
@@ -30,13 +32,39 @@ export function NoteEditor({
         content !== note.content ||
         (tagId || null) !== (note.tagId || null);
 
-    const handleSave = () => {
-        onSave({
-            id: note.id,
-            title,
-            content,
-            tagId: tagId || null,
-        });
+    const handleSave = async () => {
+        if (!hasChanges || !title.trim() || isSaving) return;
+
+        setIsSaving(true);
+        setError('');
+
+        try {
+            await onSave({
+                id: note.id,
+                title,
+                content,
+                tagId: tagId || null,
+            });
+        } catch {
+            setError('Не удалось сохранить заметку.');
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
+    const handleArchive = async () => {
+        if (isSaving) return;
+
+        setIsSaving(true);
+        setError('');
+
+        try {
+            await onArchive();
+        } catch {
+            setError('Не удалось переместить заметку в архив.');
+        } finally {
+            setIsSaving(false);
+        }
     };
 
     return (
@@ -60,7 +88,6 @@ export function NoteEditor({
                     aria-label="Тег заметки"
                 >
                     <option value="">Без тега</option>
-
                     {tags.map(tag => (
                         <option key={tag.id} value={tag.id}>
                             {tag.name}
@@ -77,6 +104,12 @@ export function NoteEditor({
                 aria-label="Содержимое заметки"
             />
 
+            {error && (
+                <p className="error" role="alert">
+                    {error}
+                </p>
+            )}
+
             <div className="notes-editor-actions">
                 <button
                     type="button"
@@ -89,7 +122,7 @@ export function NoteEditor({
                 <button
                     type="button"
                     className="secondary"
-                    onClick={onArchive}
+                    onClick={handleArchive}
                     disabled={isSaving}
                 >
                     В архив

@@ -15,7 +15,7 @@ public sealed class GetCommentsQueryHandler(
             cancellationToken);
 
         if (note is null)
-            throw new KeyNotFoundException("Заметка не найдена.");
+            throw new NotFoundException(request.NoteId.ToString(), "Заметка");
         
         var userId = user.Id;
 

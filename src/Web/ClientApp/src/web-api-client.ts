@@ -7,6 +7,395 @@
 /* eslint-disable */
 // ReSharper disable InconsistentNaming
 
+export class CommentsClient {
+    private http: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> };
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(baseUrl?: string, http?: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> }) {
+        this.http = http ? http : window as any;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    /**
+     * Get active comments for a note
+     * @return OK
+     */
+    getComments(noteId: string): Promise<CommentDto[]> {
+        let url_ = this.baseUrl + "/api/Comments?";
+        if (noteId === undefined || noteId === null)
+            throw new globalThis.Error("The parameter 'noteId' must be defined and cannot be null.");
+        else
+            url_ += "noteId=" + encodeURIComponent("" + noteId) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processGetComments(_response);
+        });
+    }
+
+    protected processGetComments(response: Response): Promise<CommentDto[]> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(CommentDto.fromJS(item));
+            }
+            else {
+                result200 = null as any;
+            }
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            return throwException("Bad Request", status, _responseText, _headers);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status === 404) {
+            return response.text().then((_responseText) => {
+            let result404: any = null;
+            let resultData404 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result404 = ProblemDetails.fromJS(resultData404);
+            return throwException("Not Found", status, _responseText, _headers, result404);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<CommentDto[]>(null as any);
+    }
+
+    /**
+     * Create a comment
+     * @param x_CSRF_TOKEN Antiforgery request token.
+     * @return Created
+     */
+    createComment(x_CSRF_TOKEN: string, body: CreateCommentCommand): Promise<string> {
+        let url_ = this.baseUrl + "/api/Comments";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            headers: {
+                "X-CSRF-TOKEN": x_CSRF_TOKEN !== undefined && x_CSRF_TOKEN !== null ? "" + x_CSRF_TOKEN : "",
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processCreateComment(_response);
+        });
+    }
+
+    protected processCreateComment(response: Response): Promise<string> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 201) {
+            return response.text().then((_responseText) => {
+            let result201: any = null;
+            let resultData201 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+                result201 = resultData201 !== undefined ? resultData201 : null as any;
+    
+            return result201;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            return throwException("Bad Request", status, _responseText, _headers);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status === 404) {
+            return response.text().then((_responseText) => {
+            let result404: any = null;
+            let resultData404 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result404 = ProblemDetails.fromJS(resultData404);
+            return throwException("Not Found", status, _responseText, _headers, result404);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<string>(null as any);
+    }
+
+    /**
+     * Get archived comments for a note
+     * @return OK
+     */
+    getArchivedComments(noteId: string): Promise<CommentDto[]> {
+        let url_ = this.baseUrl + "/api/Comments/archived?";
+        if (noteId === undefined || noteId === null)
+            throw new globalThis.Error("The parameter 'noteId' must be defined and cannot be null.");
+        else
+            url_ += "noteId=" + encodeURIComponent("" + noteId) + "&";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processGetArchivedComments(_response);
+        });
+    }
+
+    protected processGetArchivedComments(response: Response): Promise<CommentDto[]> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            if (Array.isArray(resultData200)) {
+                result200 = [] as any;
+                for (let item of resultData200)
+                    result200!.push(CommentDto.fromJS(item));
+            }
+            else {
+                result200 = null as any;
+            }
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            return throwException("Bad Request", status, _responseText, _headers);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status === 404) {
+            return response.text().then((_responseText) => {
+            let result404: any = null;
+            let resultData404 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result404 = ProblemDetails.fromJS(resultData404);
+            return throwException("Not Found", status, _responseText, _headers, result404);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<CommentDto[]>(null as any);
+    }
+
+    /**
+     * Update a comment
+     * @param x_CSRF_TOKEN Antiforgery request token.
+     * @return No Content
+     */
+    updateComment(id: string, x_CSRF_TOKEN: string, body: UpdateCommentCommand): Promise<void> {
+        let url_ = this.baseUrl + "/api/Comments/{id}";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "PUT",
+            headers: {
+                "X-CSRF-TOKEN": x_CSRF_TOKEN !== undefined && x_CSRF_TOKEN !== null ? "" + x_CSRF_TOKEN : "",
+                "Content-Type": "application/json",
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processUpdateComment(_response);
+        });
+    }
+
+    protected processUpdateComment(response: Response): Promise<void> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 204) {
+            return response.text().then((_responseText) => {
+            return;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            return throwException("Bad Request", status, _responseText, _headers);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status === 404) {
+            return response.text().then((_responseText) => {
+            let result404: any = null;
+            let resultData404 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result404 = ProblemDetails.fromJS(resultData404);
+            return throwException("Not Found", status, _responseText, _headers, result404);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<void>(null as any);
+    }
+
+    /**
+     * Delete a comment
+     * @param x_CSRF_TOKEN Antiforgery request token.
+     * @return No Content
+     */
+    deleteComment(id: string, x_CSRF_TOKEN: string): Promise<void> {
+        let url_ = this.baseUrl + "/api/Comments/{id}";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "DELETE",
+            headers: {
+                "X-CSRF-TOKEN": x_CSRF_TOKEN !== undefined && x_CSRF_TOKEN !== null ? "" + x_CSRF_TOKEN : "",
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processDeleteComment(_response);
+        });
+    }
+
+    protected processDeleteComment(response: Response): Promise<void> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 204) {
+            return response.text().then((_responseText) => {
+            return;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            return throwException("Bad Request", status, _responseText, _headers);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status === 404) {
+            return response.text().then((_responseText) => {
+            let result404: any = null;
+            let resultData404 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result404 = ProblemDetails.fromJS(resultData404);
+            return throwException("Not Found", status, _responseText, _headers, result404);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<void>(null as any);
+    }
+
+    /**
+     * Restore an archived comment
+     * @param x_CSRF_TOKEN Antiforgery request token.
+     * @return No Content
+     */
+    restoreComment(id: string, x_CSRF_TOKEN: string): Promise<void> {
+        let url_ = this.baseUrl + "/api/Comments/{id}/restore";
+        if (id === undefined || id === null)
+            throw new globalThis.Error("The parameter 'id' must be defined.");
+        url_ = url_.replace("{id}", encodeURIComponent("" + id));
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "POST",
+            headers: {
+                "X-CSRF-TOKEN": x_CSRF_TOKEN !== undefined && x_CSRF_TOKEN !== null ? "" + x_CSRF_TOKEN : "",
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processRestoreComment(_response);
+        });
+    }
+
+    protected processRestoreComment(response: Response): Promise<void> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 204) {
+            return response.text().then((_responseText) => {
+            return;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            return throwException("Bad Request", status, _responseText, _headers);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status === 404) {
+            return response.text().then((_responseText) => {
+            let result404: any = null;
+            let resultData404 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result404 = ProblemDetails.fromJS(resultData404);
+            return throwException("Not Found", status, _responseText, _headers, result404);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<void>(null as any);
+    }
+}
+
 export class NotesClient {
     private http: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> };
     private baseUrl: string;
@@ -76,9 +465,10 @@ export class NotesClient {
 
     /**
      * Create a note
+     * @param x_CSRF_TOKEN Antiforgery request token.
      * @return Created
      */
-    createNote(body: CreateNoteCommand): Promise<string> {
+    createNote(x_CSRF_TOKEN: string, body: CreateNoteCommand): Promise<string> {
         let url_ = this.baseUrl + "/api/Notes";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -88,6 +478,7 @@ export class NotesClient {
             body: content_,
             method: "POST",
             headers: {
+                "X-CSRF-TOKEN": x_CSRF_TOKEN !== undefined && x_CSRF_TOKEN !== null ? "" + x_CSRF_TOKEN : "",
                 "Content-Type": "application/json",
                 "Accept": "application/json"
             }
@@ -188,9 +579,10 @@ export class NotesClient {
 
     /**
      * Update a note
+     * @param x_CSRF_TOKEN Antiforgery request token.
      * @return No Content
      */
-    updateNote(id: string, body: UpdateNoteCommand): Promise<void> {
+    updateNote(id: string, x_CSRF_TOKEN: string, body: UpdateNoteCommand): Promise<void> {
         let url_ = this.baseUrl + "/api/Notes/{id}";
         if (id === undefined || id === null)
             throw new globalThis.Error("The parameter 'id' must be defined.");
@@ -203,6 +595,7 @@ export class NotesClient {
             body: content_,
             method: "PUT",
             headers: {
+                "X-CSRF-TOKEN": x_CSRF_TOKEN !== undefined && x_CSRF_TOKEN !== null ? "" + x_CSRF_TOKEN : "",
                 "Content-Type": "application/json",
             }
         };
@@ -231,6 +624,13 @@ export class NotesClient {
             return response.text().then((_responseText) => {
             return throwException("Forbidden", status, _responseText, _headers);
             });
+        } else if (status === 404) {
+            return response.text().then((_responseText) => {
+            let result404: any = null;
+            let resultData404 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result404 = ProblemDetails.fromJS(resultData404);
+            return throwException("Not Found", status, _responseText, _headers, result404);
+            });
         } else if (status !== 200 && status !== 204) {
             return response.text().then((_responseText) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -241,9 +641,10 @@ export class NotesClient {
 
     /**
      * Delete a note
+     * @param x_CSRF_TOKEN Antiforgery request token.
      * @return No Content
      */
-    deleteNote(id: string): Promise<void> {
+    deleteNote(id: string, x_CSRF_TOKEN: string): Promise<void> {
         let url_ = this.baseUrl + "/api/Notes/{id}";
         if (id === undefined || id === null)
             throw new globalThis.Error("The parameter 'id' must be defined.");
@@ -253,6 +654,7 @@ export class NotesClient {
         let options_: RequestInit = {
             method: "DELETE",
             headers: {
+                "X-CSRF-TOKEN": x_CSRF_TOKEN !== undefined && x_CSRF_TOKEN !== null ? "" + x_CSRF_TOKEN : "",
             }
         };
 
@@ -280,6 +682,13 @@ export class NotesClient {
             return response.text().then((_responseText) => {
             return throwException("Forbidden", status, _responseText, _headers);
             });
+        } else if (status === 404) {
+            return response.text().then((_responseText) => {
+            let result404: any = null;
+            let resultData404 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result404 = ProblemDetails.fromJS(resultData404);
+            return throwException("Not Found", status, _responseText, _headers, result404);
+            });
         } else if (status !== 200 && status !== 204) {
             return response.text().then((_responseText) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
@@ -290,9 +699,10 @@ export class NotesClient {
 
     /**
      * Restore an archived note
+     * @param x_CSRF_TOKEN Antiforgery request token.
      * @return No Content
      */
-    restoreNote(id: string): Promise<void> {
+    restoreNote(id: string, x_CSRF_TOKEN: string): Promise<void> {
         let url_ = this.baseUrl + "/api/Notes/{id}/restore";
         if (id === undefined || id === null)
             throw new globalThis.Error("The parameter 'id' must be defined.");
@@ -302,6 +712,7 @@ export class NotesClient {
         let options_: RequestInit = {
             method: "POST",
             headers: {
+                "X-CSRF-TOKEN": x_CSRF_TOKEN !== undefined && x_CSRF_TOKEN !== null ? "" + x_CSRF_TOKEN : "",
             }
         };
 
@@ -329,12 +740,86 @@ export class NotesClient {
             return response.text().then((_responseText) => {
             return throwException("Forbidden", status, _responseText, _headers);
             });
+        } else if (status === 404) {
+            return response.text().then((_responseText) => {
+            let result404: any = null;
+            let resultData404 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result404 = ProblemDetails.fromJS(resultData404);
+            return throwException("Not Found", status, _responseText, _headers, result404);
+            });
         } else if (status !== 200 && status !== 204) {
             return response.text().then((_responseText) => {
             return throwException("An unexpected server error occurred.", status, _responseText, _headers);
             });
         }
         return Promise.resolve<void>(null as any);
+    }
+}
+
+export class SyncClient {
+    private http: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> };
+    private baseUrl: string;
+    protected jsonParseReviver: ((key: string, value: any) => any) | undefined = undefined;
+
+    constructor(baseUrl?: string, http?: { fetch(url: RequestInfo, init?: RequestInit): Promise<Response> }) {
+        this.http = http ? http : window as any;
+        this.baseUrl = baseUrl ?? "";
+    }
+
+    /**
+     * Process synchronization batch
+     * @param x_CSRF_TOKEN Antiforgery request token.
+     * @return OK
+     */
+    process(x_CSRF_TOKEN: string, body: SyncRequestDto): Promise<SyncResponseDto> {
+        let url_ = this.baseUrl + "/api/Sync";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            headers: {
+                "X-CSRF-TOKEN": x_CSRF_TOKEN !== undefined && x_CSRF_TOKEN !== null ? "" + x_CSRF_TOKEN : "",
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processProcess(_response);
+        });
+    }
+
+    protected processProcess(response: Response): Promise<SyncResponseDto> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            let result200: any = null;
+            let resultData200 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result200 = SyncResponseDto.fromJS(resultData200);
+            return result200;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            return throwException("Bad Request", status, _responseText, _headers);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<SyncResponseDto>(null as any);
     }
 }
 
@@ -407,9 +892,10 @@ export class TagsClient {
 
     /**
      * Create a tag
+     * @param x_CSRF_TOKEN Antiforgery request token.
      * @return Created
      */
-    createTag(body: CreateTagCommand): Promise<string> {
+    createTag(x_CSRF_TOKEN: string, body: CreateTagCommand): Promise<string> {
         let url_ = this.baseUrl + "/api/Tags";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -419,6 +905,7 @@ export class TagsClient {
             body: content_,
             method: "POST",
             headers: {
+                "X-CSRF-TOKEN": x_CSRF_TOKEN !== undefined && x_CSRF_TOKEN !== null ? "" + x_CSRF_TOKEN : "",
                 "Content-Type": "application/json",
                 "Accept": "application/json"
             }
@@ -519,9 +1006,10 @@ export class TagsClient {
 
     /**
      * Update a tag
-     * @return OK
+     * @param x_CSRF_TOKEN Antiforgery request token.
+     * @return No Content
      */
-    updateTag(id: string, body: UpdateTagCommand): Promise<void> {
+    updateTag(id: string, x_CSRF_TOKEN: string, body: UpdateTagCommand): Promise<void> {
         let url_ = this.baseUrl + "/api/Tags/{id}";
         if (id === undefined || id === null)
             throw new globalThis.Error("The parameter 'id' must be defined.");
@@ -534,6 +1022,7 @@ export class TagsClient {
             body: content_,
             method: "PUT",
             headers: {
+                "X-CSRF-TOKEN": x_CSRF_TOKEN !== undefined && x_CSRF_TOKEN !== null ? "" + x_CSRF_TOKEN : "",
                 "Content-Type": "application/json",
             }
         };
@@ -546,7 +1035,7 @@ export class TagsClient {
     protected processUpdateTag(response: Response): Promise<void> {
         const status = response.status;
         let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
+        if (status === 204) {
             return response.text().then((_responseText) => {
             return;
             });
@@ -561,6 +1050,13 @@ export class TagsClient {
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status === 404) {
+            return response.text().then((_responseText) => {
+            let result404: any = null;
+            let resultData404 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result404 = ProblemDetails.fromJS(resultData404);
+            return throwException("Not Found", status, _responseText, _headers, result404);
             });
         } else if (status !== 200 && status !== 204) {
             return response.text().then((_responseText) => {
@@ -572,9 +1068,10 @@ export class TagsClient {
 
     /**
      * Archive a tag
-     * @return OK
+     * @param x_CSRF_TOKEN Antiforgery request token.
+     * @return No Content
      */
-    deleteTag(id: string): Promise<void> {
+    deleteTag(id: string, x_CSRF_TOKEN: string): Promise<void> {
         let url_ = this.baseUrl + "/api/Tags/{id}";
         if (id === undefined || id === null)
             throw new globalThis.Error("The parameter 'id' must be defined.");
@@ -584,6 +1081,7 @@ export class TagsClient {
         let options_: RequestInit = {
             method: "DELETE",
             headers: {
+                "X-CSRF-TOKEN": x_CSRF_TOKEN !== undefined && x_CSRF_TOKEN !== null ? "" + x_CSRF_TOKEN : "",
             }
         };
 
@@ -595,7 +1093,7 @@ export class TagsClient {
     protected processDeleteTag(response: Response): Promise<void> {
         const status = response.status;
         let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
+        if (status === 204) {
             return response.text().then((_responseText) => {
             return;
             });
@@ -610,6 +1108,13 @@ export class TagsClient {
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status === 404) {
+            return response.text().then((_responseText) => {
+            let result404: any = null;
+            let resultData404 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result404 = ProblemDetails.fromJS(resultData404);
+            return throwException("Not Found", status, _responseText, _headers, result404);
             });
         } else if (status !== 200 && status !== 204) {
             return response.text().then((_responseText) => {
@@ -621,9 +1126,10 @@ export class TagsClient {
 
     /**
      * Restore an archived tag
-     * @return OK
+     * @param x_CSRF_TOKEN Antiforgery request token.
+     * @return No Content
      */
-    restoreTag(id: string): Promise<void> {
+    restoreTag(id: string, x_CSRF_TOKEN: string): Promise<void> {
         let url_ = this.baseUrl + "/api/Tags/{id}/restore";
         if (id === undefined || id === null)
             throw new globalThis.Error("The parameter 'id' must be defined.");
@@ -633,6 +1139,7 @@ export class TagsClient {
         let options_: RequestInit = {
             method: "POST",
             headers: {
+                "X-CSRF-TOKEN": x_CSRF_TOKEN !== undefined && x_CSRF_TOKEN !== null ? "" + x_CSRF_TOKEN : "",
             }
         };
 
@@ -644,7 +1151,7 @@ export class TagsClient {
     protected processRestoreTag(response: Response): Promise<void> {
         const status = response.status;
         let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
+        if (status === 204) {
             return response.text().then((_responseText) => {
             return;
             });
@@ -659,6 +1166,13 @@ export class TagsClient {
         } else if (status === 403) {
             return response.text().then((_responseText) => {
             return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status === 404) {
+            return response.text().then((_responseText) => {
+            let result404: any = null;
+            let resultData404 = _responseText === "" ? null : JSON.parse(_responseText, this.jsonParseReviver);
+            result404 = ProblemDetails.fromJS(resultData404);
+            return throwException("Not Found", status, _responseText, _headers, result404);
             });
         } else if (status !== 200 && status !== 204) {
             return response.text().then((_responseText) => {
@@ -680,10 +1194,101 @@ export class UsersClient {
     }
 
     /**
-     * Register
+     * Get an antiforgery token
      * @return OK
      */
-    register(body: RegisterRequest): Promise<void> {
+    antiforgeryToken(): Promise<void> {
+        let url_ = this.baseUrl + "/api/Users/antiforgery-token";
+        url_ = url_.replace(/[?&]$/, "");
+
+        let options_: RequestInit = {
+            method: "GET",
+            headers: {
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processAntiforgeryToken(_response);
+        });
+    }
+
+    protected processAntiforgeryToken(response: Response): Promise<void> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            return;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            return throwException("Bad Request", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<void>(null as any);
+    }
+
+    /**
+     * Log out
+     * @param x_CSRF_TOKEN Antiforgery request token.
+     * @return OK
+     */
+    logout(x_CSRF_TOKEN: string, body: any): Promise<void> {
+        let url_ = this.baseUrl + "/api/Users/logout";
+        url_ = url_.replace(/[?&]$/, "");
+
+        const content_ = JSON.stringify(body);
+
+        let options_: RequestInit = {
+            body: content_,
+            method: "POST",
+            headers: {
+                "X-CSRF-TOKEN": x_CSRF_TOKEN !== undefined && x_CSRF_TOKEN !== null ? "" + x_CSRF_TOKEN : "",
+                "Content-Type": "application/json",
+            }
+        };
+
+        return this.http.fetch(url_, options_).then((_response: Response) => {
+            return this.processLogout(_response);
+        });
+    }
+
+    protected processLogout(response: Response): Promise<void> {
+        const status = response.status;
+        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
+        if (status === 200) {
+            return response.text().then((_responseText) => {
+            return;
+            });
+        } else if (status === 400) {
+            return response.text().then((_responseText) => {
+            return throwException("Bad Request", status, _responseText, _headers);
+            });
+        } else if (status === 401) {
+            return response.text().then((_responseText) => {
+            return throwException("Unauthorized", status, _responseText, _headers);
+            });
+        } else if (status === 403) {
+            return response.text().then((_responseText) => {
+            return throwException("Forbidden", status, _responseText, _headers);
+            });
+        } else if (status !== 200 && status !== 204) {
+            return response.text().then((_responseText) => {
+            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
+            });
+        }
+        return Promise.resolve<void>(null as any);
+    }
+
+    /**
+     * Register
+     * @param x_CSRF_TOKEN Antiforgery request token.
+     * @return OK
+     */
+    register(x_CSRF_TOKEN: string, body: RegisterRequest): Promise<void> {
         let url_ = this.baseUrl + "/api/Users/register";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -693,6 +1298,7 @@ export class UsersClient {
             body: content_,
             method: "POST",
             headers: {
+                "X-CSRF-TOKEN": x_CSRF_TOKEN !== undefined && x_CSRF_TOKEN !== null ? "" + x_CSRF_TOKEN : "",
                 "Content-Type": "application/json",
             }
         };
@@ -728,9 +1334,10 @@ export class UsersClient {
      * Log in
      * @param useCookies (optional) 
      * @param useSessionCookies (optional) 
+     * @param x_CSRF_TOKEN Antiforgery request token.
      * @return OK
      */
-    login(useCookies: boolean | undefined, useSessionCookies: boolean | undefined, body: LoginRequest): Promise<AccessTokenResponse> {
+    login(useCookies: boolean | undefined, useSessionCookies: boolean | undefined, x_CSRF_TOKEN: string, body: LoginRequest): Promise<AccessTokenResponse> {
         let url_ = this.baseUrl + "/api/Users/login?";
         if (useCookies === null)
             throw new globalThis.Error("The parameter 'useCookies' cannot be null.");
@@ -748,6 +1355,7 @@ export class UsersClient {
             body: content_,
             method: "POST",
             headers: {
+                "X-CSRF-TOKEN": x_CSRF_TOKEN !== undefined && x_CSRF_TOKEN !== null ? "" + x_CSRF_TOKEN : "",
                 "Content-Type": "application/json",
                 "Accept": "application/json"
             }
@@ -782,9 +1390,10 @@ export class UsersClient {
 
     /**
      * Refresh token
+     * @param x_CSRF_TOKEN Antiforgery request token.
      * @return OK
      */
-    refresh(body: RefreshRequest): Promise<AccessTokenResponse> {
+    refresh(x_CSRF_TOKEN: string, body: RefreshRequest): Promise<AccessTokenResponse> {
         let url_ = this.baseUrl + "/api/Users/refresh";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -794,6 +1403,7 @@ export class UsersClient {
             body: content_,
             method: "POST",
             headers: {
+                "X-CSRF-TOKEN": x_CSRF_TOKEN !== undefined && x_CSRF_TOKEN !== null ? "" + x_CSRF_TOKEN : "",
                 "Content-Type": "application/json",
                 "Accept": "application/json"
             }
@@ -879,9 +1489,10 @@ export class UsersClient {
 
     /**
      * Resend confirmation email
+     * @param x_CSRF_TOKEN Antiforgery request token.
      * @return OK
      */
-    resendConfirmationEmail(body: ResendConfirmationEmailRequest): Promise<void> {
+    resendConfirmationEmail(x_CSRF_TOKEN: string, body: ResendConfirmationEmailRequest): Promise<void> {
         let url_ = this.baseUrl + "/api/Users/resendConfirmationEmail";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -891,6 +1502,7 @@ export class UsersClient {
             body: content_,
             method: "POST",
             headers: {
+                "X-CSRF-TOKEN": x_CSRF_TOKEN !== undefined && x_CSRF_TOKEN !== null ? "" + x_CSRF_TOKEN : "",
                 "Content-Type": "application/json",
             }
         };
@@ -921,9 +1533,10 @@ export class UsersClient {
 
     /**
      * Forgot password
+     * @param x_CSRF_TOKEN Antiforgery request token.
      * @return OK
      */
-    forgotPassword(body: ForgotPasswordRequest): Promise<void> {
+    forgotPassword(x_CSRF_TOKEN: string, body: ForgotPasswordRequest): Promise<void> {
         let url_ = this.baseUrl + "/api/Users/forgotPassword";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -933,6 +1546,7 @@ export class UsersClient {
             body: content_,
             method: "POST",
             headers: {
+                "X-CSRF-TOKEN": x_CSRF_TOKEN !== undefined && x_CSRF_TOKEN !== null ? "" + x_CSRF_TOKEN : "",
                 "Content-Type": "application/json",
             }
         };
@@ -966,9 +1580,10 @@ export class UsersClient {
 
     /**
      * Reset password
+     * @param x_CSRF_TOKEN Antiforgery request token.
      * @return OK
      */
-    resetPassword(body: ResetPasswordRequest): Promise<void> {
+    resetPassword(x_CSRF_TOKEN: string, body: ResetPasswordRequest): Promise<void> {
         let url_ = this.baseUrl + "/api/Users/resetPassword";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -978,6 +1593,7 @@ export class UsersClient {
             body: content_,
             method: "POST",
             headers: {
+                "X-CSRF-TOKEN": x_CSRF_TOKEN !== undefined && x_CSRF_TOKEN !== null ? "" + x_CSRF_TOKEN : "",
                 "Content-Type": "application/json",
             }
         };
@@ -1011,9 +1627,10 @@ export class UsersClient {
 
     /**
      * Manage two-factor authentication
+     * @param x_CSRF_TOKEN Antiforgery request token.
      * @return OK
      */
-    _2fa(body: TwoFactorRequest): Promise<TwoFactorResponse> {
+    _2fa(x_CSRF_TOKEN: string, body: TwoFactorRequest): Promise<TwoFactorResponse> {
         let url_ = this.baseUrl + "/api/Users/manage/2fa";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -1023,6 +1640,7 @@ export class UsersClient {
             body: content_,
             method: "POST",
             headers: {
+                "X-CSRF-TOKEN": x_CSRF_TOKEN !== undefined && x_CSRF_TOKEN !== null ? "" + x_CSRF_TOKEN : "",
                 "Content-Type": "application/json",
                 "Accept": "application/json"
             }
@@ -1129,9 +1747,10 @@ export class UsersClient {
 
     /**
      * Update account info
+     * @param x_CSRF_TOKEN Antiforgery request token.
      * @return OK
      */
-    infoPOST(body: InfoRequest): Promise<InfoResponse> {
+    infoPOST(x_CSRF_TOKEN: string, body: InfoRequest): Promise<InfoResponse> {
         let url_ = this.baseUrl + "/api/Users/manage/info";
         url_ = url_.replace(/[?&]$/, "");
 
@@ -1141,6 +1760,7 @@ export class UsersClient {
             body: content_,
             method: "POST",
             headers: {
+                "X-CSRF-TOKEN": x_CSRF_TOKEN !== undefined && x_CSRF_TOKEN !== null ? "" + x_CSRF_TOKEN : "",
                 "Content-Type": "application/json",
                 "Accept": "application/json"
             }
@@ -1186,56 +1806,6 @@ export class UsersClient {
             });
         }
         return Promise.resolve<InfoResponse>(null as any);
-    }
-
-    /**
-     * Log out
-     * @return OK
-     */
-    logout(body: any): Promise<void> {
-        let url_ = this.baseUrl + "/api/Users/logout";
-        url_ = url_.replace(/[?&]$/, "");
-
-        const content_ = JSON.stringify(body);
-
-        let options_: RequestInit = {
-            body: content_,
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            }
-        };
-
-        return this.http.fetch(url_, options_).then((_response: Response) => {
-            return this.processLogout(_response);
-        });
-    }
-
-    protected processLogout(response: Response): Promise<void> {
-        const status = response.status;
-        let _headers: any = {}; if (response.headers && response.headers.forEach) { response.headers.forEach((v: any, k: any) => _headers[k] = v); };
-        if (status === 200) {
-            return response.text().then((_responseText) => {
-            return;
-            });
-        } else if (status === 400) {
-            return response.text().then((_responseText) => {
-            return throwException("Bad Request", status, _responseText, _headers);
-            });
-        } else if (status === 401) {
-            return response.text().then((_responseText) => {
-            return throwException("Unauthorized", status, _responseText, _headers);
-            });
-        } else if (status === 403) {
-            return response.text().then((_responseText) => {
-            return throwException("Forbidden", status, _responseText, _headers);
-            });
-        } else if (status !== 200 && status !== 204) {
-            return response.text().then((_responseText) => {
-            return throwException("An unexpected server error occurred.", status, _responseText, _headers);
-            });
-        }
-        return Promise.resolve<void>(null as any);
     }
 }
 
@@ -1295,6 +1865,210 @@ export interface IAccessTokenResponse {
     accessToken: string;
     expiresIn: number;
     refreshToken: string;
+
+    [key: string]: any;
+}
+
+export class CommentDto implements ICommentDto {
+    id!: string;
+    noteId!: string;
+    content!: string;
+    authorId!: string;
+    createdAt!: Date;
+    updatedAt!: Date;
+
+    [key: string]: any;
+
+    constructor(data?: ICommentDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.id = _data["id"];
+            this.noteId = _data["noteId"];
+            this.content = _data["content"];
+            this.authorId = _data["authorId"];
+            this.createdAt = _data["createdAt"] ? new Date(_data["createdAt"].toString()) : undefined as any;
+            this.updatedAt = _data["updatedAt"] ? new Date(_data["updatedAt"].toString()) : undefined as any;
+        }
+    }
+
+    static fromJS(data: any): CommentDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new CommentDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["id"] = this.id;
+        data["noteId"] = this.noteId;
+        data["content"] = this.content;
+        data["authorId"] = this.authorId;
+        data["createdAt"] = this.createdAt ? this.createdAt.toISOString() : undefined as any;
+        data["updatedAt"] = this.updatedAt ? this.updatedAt.toISOString() : undefined as any;
+        return data;
+    }
+}
+
+export interface ICommentDto {
+    id: string;
+    noteId: string;
+    content: string;
+    authorId: string;
+    createdAt: Date;
+    updatedAt: Date;
+
+    [key: string]: any;
+}
+
+export class CommentSnapshotDto implements ICommentSnapshotDto {
+    content!: string;
+    noteId!: string;
+    authorId!: string;
+    isDeleted!: boolean;
+    createdAt!: Date;
+    createdBy!: string | undefined;
+    updatedAt!: Date;
+    updatedBy!: string | undefined;
+    deletedAt!: Date | undefined;
+    deletedBy!: string | undefined;
+
+    [key: string]: any;
+
+    constructor(data?: ICommentSnapshotDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.content = _data["content"];
+            this.noteId = _data["noteId"];
+            this.authorId = _data["authorId"];
+            this.isDeleted = _data["isDeleted"];
+            this.createdAt = _data["createdAt"] ? new Date(_data["createdAt"].toString()) : undefined as any;
+            this.createdBy = _data["createdBy"];
+            this.updatedAt = _data["updatedAt"] ? new Date(_data["updatedAt"].toString()) : undefined as any;
+            this.updatedBy = _data["updatedBy"];
+            this.deletedAt = _data["deletedAt"] ? new Date(_data["deletedAt"].toString()) : undefined as any;
+            this.deletedBy = _data["deletedBy"];
+        }
+    }
+
+    static fromJS(data: any): CommentSnapshotDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new CommentSnapshotDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["content"] = this.content;
+        data["noteId"] = this.noteId;
+        data["authorId"] = this.authorId;
+        data["isDeleted"] = this.isDeleted;
+        data["createdAt"] = this.createdAt ? this.createdAt.toISOString() : undefined as any;
+        data["createdBy"] = this.createdBy;
+        data["updatedAt"] = this.updatedAt ? this.updatedAt.toISOString() : undefined as any;
+        data["updatedBy"] = this.updatedBy;
+        data["deletedAt"] = this.deletedAt ? this.deletedAt.toISOString() : undefined as any;
+        data["deletedBy"] = this.deletedBy;
+        return data;
+    }
+}
+
+export interface ICommentSnapshotDto {
+    content: string;
+    noteId: string;
+    authorId: string;
+    isDeleted: boolean;
+    createdAt: Date;
+    createdBy: string | undefined;
+    updatedAt: Date;
+    updatedBy: string | undefined;
+    deletedAt: Date | undefined;
+    deletedBy: string | undefined;
+
+    [key: string]: any;
+}
+
+export class CreateCommentCommand implements ICreateCommentCommand {
+    noteId!: string;
+    content!: string;
+
+    [key: string]: any;
+
+    constructor(data?: ICreateCommentCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.noteId = _data["noteId"];
+            this.content = _data["content"];
+        }
+    }
+
+    static fromJS(data: any): CreateCommentCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new CreateCommentCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["noteId"] = this.noteId;
+        data["content"] = this.content;
+        return data;
+    }
+}
+
+export interface ICreateCommentCommand {
+    noteId: string;
+    content: string;
 
     [key: string]: any;
 }
@@ -1767,6 +2541,154 @@ export interface INoteDto {
     [key: string]: any;
 }
 
+export class NoteSnapshotDto implements INoteSnapshotDto {
+    title!: string;
+    content!: string;
+    tagId!: string | undefined;
+    isDeleted!: boolean;
+    createdAt!: Date;
+    createdBy!: string | undefined;
+    updatedAt!: Date;
+    updatedBy!: string | undefined;
+    deletedAt!: Date | undefined;
+    deletedBy!: string | undefined;
+
+    [key: string]: any;
+
+    constructor(data?: INoteSnapshotDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.title = _data["title"];
+            this.content = _data["content"];
+            this.tagId = _data["tagId"];
+            this.isDeleted = _data["isDeleted"];
+            this.createdAt = _data["createdAt"] ? new Date(_data["createdAt"].toString()) : undefined as any;
+            this.createdBy = _data["createdBy"];
+            this.updatedAt = _data["updatedAt"] ? new Date(_data["updatedAt"].toString()) : undefined as any;
+            this.updatedBy = _data["updatedBy"];
+            this.deletedAt = _data["deletedAt"] ? new Date(_data["deletedAt"].toString()) : undefined as any;
+            this.deletedBy = _data["deletedBy"];
+        }
+    }
+
+    static fromJS(data: any): NoteSnapshotDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new NoteSnapshotDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["title"] = this.title;
+        data["content"] = this.content;
+        data["tagId"] = this.tagId;
+        data["isDeleted"] = this.isDeleted;
+        data["createdAt"] = this.createdAt ? this.createdAt.toISOString() : undefined as any;
+        data["createdBy"] = this.createdBy;
+        data["updatedAt"] = this.updatedAt ? this.updatedAt.toISOString() : undefined as any;
+        data["updatedBy"] = this.updatedBy;
+        data["deletedAt"] = this.deletedAt ? this.deletedAt.toISOString() : undefined as any;
+        data["deletedBy"] = this.deletedBy;
+        return data;
+    }
+}
+
+export interface INoteSnapshotDto {
+    title: string;
+    content: string;
+    tagId: string | undefined;
+    isDeleted: boolean;
+    createdAt: Date;
+    createdBy: string | undefined;
+    updatedAt: Date;
+    updatedBy: string | undefined;
+    deletedAt: Date | undefined;
+    deletedBy: string | undefined;
+
+    [key: string]: any;
+}
+
+export class ProblemDetails implements IProblemDetails {
+    type?: string | undefined;
+    title?: string | undefined;
+    status?: number | undefined;
+    detail?: string | undefined;
+    instance?: string | undefined;
+
+    [key: string]: any;
+
+    constructor(data?: IProblemDetails) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.type = _data["type"];
+            this.title = _data["title"];
+            this.status = _data["status"];
+            this.detail = _data["detail"];
+            this.instance = _data["instance"];
+        }
+    }
+
+    static fromJS(data: any): ProblemDetails {
+        data = typeof data === 'object' ? data : {};
+        let result = new ProblemDetails();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["type"] = this.type;
+        data["title"] = this.title;
+        data["status"] = this.status;
+        data["detail"] = this.detail;
+        data["instance"] = this.instance;
+        return data;
+    }
+}
+
+export interface IProblemDetails {
+    type?: string | undefined;
+    title?: string | undefined;
+    status?: number | undefined;
+    detail?: string | undefined;
+    instance?: string | undefined;
+
+    [key: string]: any;
+}
+
 export class RefreshRequest implements IRefreshRequest {
     refreshToken!: string;
 
@@ -1971,6 +2893,315 @@ export interface IResetPasswordRequest {
     [key: string]: any;
 }
 
+export class SyncOperationDto implements ISyncOperationDto {
+    operationId!: string;
+    entityId!: string;
+    entityType!: number;
+    operationType!: number;
+    baseVersion!: number;
+    snapshot!: SyncSnapshotDto;
+
+    [key: string]: any;
+
+    constructor(data?: ISyncOperationDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+        if (!data) {
+            this.snapshot = new SyncSnapshotDto();
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.operationId = _data["operationId"];
+            this.entityId = _data["entityId"];
+            this.entityType = _data["entityType"];
+            this.operationType = _data["operationType"];
+            this.baseVersion = _data["baseVersion"];
+            this.snapshot = _data["snapshot"] ? SyncSnapshotDto.fromJS(_data["snapshot"]) : new SyncSnapshotDto();
+        }
+    }
+
+    static fromJS(data: any): SyncOperationDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new SyncOperationDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["operationId"] = this.operationId;
+        data["entityId"] = this.entityId;
+        data["entityType"] = this.entityType;
+        data["operationType"] = this.operationType;
+        data["baseVersion"] = this.baseVersion;
+        data["snapshot"] = this.snapshot ? this.snapshot.toJSON() : undefined as any;
+        return data;
+    }
+}
+
+export interface ISyncOperationDto {
+    operationId: string;
+    entityId: string;
+    entityType: number;
+    operationType: number;
+    baseVersion: number;
+    snapshot: SyncSnapshotDto;
+
+    [key: string]: any;
+}
+
+export class SyncRequestDto implements ISyncRequestDto {
+    operations!: SyncOperationDto[];
+
+    [key: string]: any;
+
+    constructor(data?: ISyncRequestDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+        if (!data) {
+            this.operations = [];
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            if (Array.isArray(_data["operations"])) {
+                this.operations = [] as any;
+                for (let item of _data["operations"])
+                    this.operations!.push(SyncOperationDto.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): SyncRequestDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new SyncRequestDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        if (Array.isArray(this.operations)) {
+            data["operations"] = [];
+            for (let item of this.operations)
+                data["operations"].push(item ? item.toJSON() : undefined as any);
+        }
+        return data;
+    }
+}
+
+export interface ISyncRequestDto {
+    operations: SyncOperationDto[];
+
+    [key: string]: any;
+}
+
+export class SyncResponseDto implements ISyncResponseDto {
+    results!: SyncResultDto[];
+
+    [key: string]: any;
+
+    constructor(data?: ISyncResponseDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+        if (!data) {
+            this.results = [];
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            if (Array.isArray(_data["results"])) {
+                this.results = [] as any;
+                for (let item of _data["results"])
+                    this.results!.push(SyncResultDto.fromJS(item));
+            }
+        }
+    }
+
+    static fromJS(data: any): SyncResponseDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new SyncResponseDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        if (Array.isArray(this.results)) {
+            data["results"] = [];
+            for (let item of this.results)
+                data["results"].push(item ? item.toJSON() : undefined as any);
+        }
+        return data;
+    }
+}
+
+export interface ISyncResponseDto {
+    results: SyncResultDto[];
+
+    [key: string]: any;
+}
+
+export class SyncResultDto implements ISyncResultDto {
+    operationId!: string;
+    status!: number;
+    serverVersion!: number | undefined;
+    errorCode!: string | undefined;
+    errorMessage!: string | undefined;
+
+    [key: string]: any;
+
+    constructor(data?: ISyncResultDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.operationId = _data["operationId"];
+            this.status = _data["status"];
+            this.serverVersion = _data["serverVersion"];
+            this.errorCode = _data["errorCode"];
+            this.errorMessage = _data["errorMessage"];
+        }
+    }
+
+    static fromJS(data: any): SyncResultDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new SyncResultDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["operationId"] = this.operationId;
+        data["status"] = this.status;
+        data["serverVersion"] = this.serverVersion;
+        data["errorCode"] = this.errorCode;
+        data["errorMessage"] = this.errorMessage;
+        return data;
+    }
+}
+
+export interface ISyncResultDto {
+    operationId: string;
+    status: number;
+    serverVersion: number | undefined;
+    errorCode: string | undefined;
+    errorMessage: string | undefined;
+
+    [key: string]: any;
+}
+
+export class SyncSnapshotDto implements ISyncSnapshotDto {
+    note!: NoteSnapshotDto | undefined;
+    tag!: TagSnapshotDto | undefined;
+    comment!: CommentSnapshotDto | undefined;
+
+    [key: string]: any;
+
+    constructor(data?: ISyncSnapshotDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.note = _data["note"] ? NoteSnapshotDto.fromJS(_data["note"]) : undefined as any;
+            this.tag = _data["tag"] ? TagSnapshotDto.fromJS(_data["tag"]) : undefined as any;
+            this.comment = _data["comment"] ? CommentSnapshotDto.fromJS(_data["comment"]) : undefined as any;
+        }
+    }
+
+    static fromJS(data: any): SyncSnapshotDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new SyncSnapshotDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["note"] = this.note ? this.note.toJSON() : undefined as any;
+        data["tag"] = this.tag ? this.tag.toJSON() : undefined as any;
+        data["comment"] = this.comment ? this.comment.toJSON() : undefined as any;
+        return data;
+    }
+}
+
+export interface ISyncSnapshotDto {
+    note: NoteSnapshotDto | undefined;
+    tag: TagSnapshotDto | undefined;
+    comment: CommentSnapshotDto | undefined;
+
+    [key: string]: any;
+}
+
 export class TagDto implements ITagDto {
     id!: string;
     name!: string;
@@ -2031,6 +3262,86 @@ export interface ITagDto {
     color: string | undefined;
     createdAt: Date;
     updatedAt: Date;
+
+    [key: string]: any;
+}
+
+export class TagSnapshotDto implements ITagSnapshotDto {
+    name!: string;
+    color!: string | undefined;
+    isDeleted!: boolean;
+    createdAt!: Date;
+    createdBy!: string | undefined;
+    updatedAt!: Date;
+    updatedBy!: string | undefined;
+    deletedAt!: Date | undefined;
+    deletedBy!: string | undefined;
+
+    [key: string]: any;
+
+    constructor(data?: ITagSnapshotDto) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.name = _data["name"];
+            this.color = _data["color"];
+            this.isDeleted = _data["isDeleted"];
+            this.createdAt = _data["createdAt"] ? new Date(_data["createdAt"].toString()) : undefined as any;
+            this.createdBy = _data["createdBy"];
+            this.updatedAt = _data["updatedAt"] ? new Date(_data["updatedAt"].toString()) : undefined as any;
+            this.updatedBy = _data["updatedBy"];
+            this.deletedAt = _data["deletedAt"] ? new Date(_data["deletedAt"].toString()) : undefined as any;
+            this.deletedBy = _data["deletedBy"];
+        }
+    }
+
+    static fromJS(data: any): TagSnapshotDto {
+        data = typeof data === 'object' ? data : {};
+        let result = new TagSnapshotDto();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["name"] = this.name;
+        data["color"] = this.color;
+        data["isDeleted"] = this.isDeleted;
+        data["createdAt"] = this.createdAt ? this.createdAt.toISOString() : undefined as any;
+        data["createdBy"] = this.createdBy;
+        data["updatedAt"] = this.updatedAt ? this.updatedAt.toISOString() : undefined as any;
+        data["updatedBy"] = this.updatedBy;
+        data["deletedAt"] = this.deletedAt ? this.deletedAt.toISOString() : undefined as any;
+        data["deletedBy"] = this.deletedBy;
+        return data;
+    }
+}
+
+export interface ITagSnapshotDto {
+    name: string;
+    color: string | undefined;
+    isDeleted: boolean;
+    createdAt: Date;
+    createdBy: string | undefined;
+    updatedAt: Date;
+    updatedBy: string | undefined;
+    deletedAt: Date | undefined;
+    deletedBy: string | undefined;
 
     [key: string]: any;
 }
@@ -2167,6 +3478,58 @@ export interface ITwoFactorResponse {
     recoveryCodes?: string[] | undefined;
     isTwoFactorEnabled: boolean;
     isMachineRemembered: boolean;
+
+    [key: string]: any;
+}
+
+export class UpdateCommentCommand implements IUpdateCommentCommand {
+    commentId!: string;
+    content!: string;
+
+    [key: string]: any;
+
+    constructor(data?: IUpdateCommentCommand) {
+        if (data) {
+            for (var property in data) {
+                if (data.hasOwnProperty(property))
+                    (this as any)[property] = (data as any)[property];
+            }
+        }
+    }
+
+    init(_data?: any) {
+        if (_data) {
+            for (var property in _data) {
+                if (_data.hasOwnProperty(property))
+                    this[property] = _data[property];
+            }
+            this.commentId = _data["commentId"];
+            this.content = _data["content"];
+        }
+    }
+
+    static fromJS(data: any): UpdateCommentCommand {
+        data = typeof data === 'object' ? data : {};
+        let result = new UpdateCommentCommand();
+        result.init(data);
+        return result;
+    }
+
+    toJSON(data?: any) {
+        data = typeof data === 'object' ? data : {};
+        for (var property in this) {
+            if (this.hasOwnProperty(property))
+                data[property] = this[property];
+        }
+        data["commentId"] = this.commentId;
+        data["content"] = this.content;
+        return data;
+    }
+}
+
+export interface IUpdateCommentCommand {
+    commentId: string;
+    content: string;
 
     [key: string]: any;
 }

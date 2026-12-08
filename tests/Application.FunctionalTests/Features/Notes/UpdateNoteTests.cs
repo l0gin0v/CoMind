@@ -130,7 +130,7 @@ public sealed class UpdateNoteTests(PostgresDatabaseFixture fixture)
         var noteId = await Mediator.Send(
             new CreateNoteCommand("Note", "Content"), ct);
 
-        await Assert.ThrowsAsync<KeyNotFoundException>(() =>
+        await Assert.ThrowsAsync<NotFoundException>(() =>
             Mediator.Send(
                 new UpdateNoteCommand(noteId, "Note", "Content", Guid.NewGuid()), ct));
     }
@@ -141,7 +141,7 @@ public sealed class UpdateNoteTests(PostgresDatabaseFixture fixture)
         var ct = TestContext.Current.CancellationToken;
         SetUser($"user-{Guid.NewGuid():N}");
 
-        await Assert.ThrowsAsync<KeyNotFoundException>(() =>
+        await Assert.ThrowsAsync<NotFoundException>(() =>
             Mediator.Send(
                 new UpdateNoteCommand(Guid.NewGuid(), "Title", "Content", null), ct));
     }

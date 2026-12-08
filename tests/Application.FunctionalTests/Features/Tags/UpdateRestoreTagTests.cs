@@ -79,7 +79,7 @@ public sealed class UpdateRestoreTagTests(PostgresDatabaseFixture fixture)
         var ct = TestContext.Current.CancellationToken;
         SetUser($"user-{Guid.NewGuid():N}");
 
-        await Assert.ThrowsAsync<KeyNotFoundException>(() =>
+        await Assert.ThrowsAsync<NotFoundException>(() =>
             Mediator.Send(
                 new UpdateTagCommand(Guid.NewGuid(), "Name", null), ct));
     }
@@ -135,7 +135,7 @@ public sealed class UpdateRestoreTagTests(PostgresDatabaseFixture fixture)
         var ct = TestContext.Current.CancellationToken;
         SetUser($"user-{Guid.NewGuid():N}");
 
-        await Assert.ThrowsAsync<KeyNotFoundException>(() =>
+        await Assert.ThrowsAsync<NotFoundException>(() =>
             Mediator.Send(new RestoreTagCommand(Guid.NewGuid()), ct));
     }
 }

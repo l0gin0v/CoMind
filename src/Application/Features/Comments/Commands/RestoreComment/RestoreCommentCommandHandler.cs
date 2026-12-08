@@ -21,14 +21,14 @@ public sealed class RestoreCommentCommandHandler(
             cancellationToken);
 
         if (comment is null)
-            throw new KeyNotFoundException("Комментарий не найден.");
+            throw new NotFoundException(request.CommentId.ToString(), "Комментарий");
 
         var note = await noteRepository.GetByIdAsync(
             comment.NoteId,
             cancellationToken);
 
         if (note is null)
-            throw new KeyNotFoundException("Заметка не найдена.");
+            throw new NotFoundException(comment.NoteId.ToString(), "Заметка");
 
         comment.Restore(userId, note);
 

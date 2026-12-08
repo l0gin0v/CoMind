@@ -21,7 +21,7 @@ public sealed class CreateCommentCommandHandler(
             cancellationToken);
 
         if (note is null)
-            throw new KeyNotFoundException("Заметка не найдена.");
+            throw new NotFoundException(request.NoteId.ToString(), "Заметка");
         
         if (!string.Equals(
                 note.UserId,

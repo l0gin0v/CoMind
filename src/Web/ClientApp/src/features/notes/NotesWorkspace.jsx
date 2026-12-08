@@ -1,20 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
-import {
-    NotesClient,
-    CreateNoteCommand,
-    UpdateNoteCommand,
-} from '../../web-api-client';
-import { NotesSidebar } from './NotesSidebar';
 import { NoteEditor } from './NoteEditor';
 import {
-    TagsClient,
+    CreateNoteCommand,
+    UpdateNoteCommand,
     CreateTagCommand,
     UpdateTagCommand,
 } from '../../web-api-client';
+import { api, getCsrfToken } from '../../api/api-client';
 import { TagsSidebar } from '../tags/TagsSidebar';
-
-const client = new NotesClient();
-const tagsClient = new TagsClient();
 
 export function NotesWorkspace() {
     const [notes, setNotes] = useState([]);
@@ -31,7 +24,7 @@ export function NotesWorkspace() {
         setError('');
 
         try {
-            const result = await client.getNotes();
+            const result = await api.notes.getNotes();
             setNotes(result);
             setSelectedNoteId(currentId =>
                 result.some(note => note.id === currentId)
@@ -50,7 +43,7 @@ export function NotesWorkspace() {
         setError('');
 
         try {
-            const result = await client.getArchivedNotes();
+            const result = await api.notes.getArchivedNotes();
             setArchivedNotes(result);
             setSelectedNoteId(currentId =>
                 result.some(note => note.id === currentId)
@@ -66,7 +59,7 @@ export function NotesWorkspace() {
 
     const loadTags = useCallback(async () => {
         try {
-            const result = await tagsClient.getTags();
+            const result = await api.tags.getTags();
             setTags(result);
         } catch {
             setError('Не удалось загрузить теги.');
@@ -74,8 +67,12 @@ export function NotesWorkspace() {
     }, []);
 
     const loadArchivedTags = useCallback(async () => {
-        const result = await tagsClient.getArchivedTags();
-        setArchivedTags(result);
+        try {
+            const result = await api.tags.getArchivedTags();
+            setArchivedTags(result);
+        } catch {
+            setError('Не удалось загрузить архив тегов.');
+        }
     }, []);
 
     useEffect(() => {
@@ -100,7 +97,8 @@ export function NotesWorkspace() {
         setError('');
 
         try {
-            const id = await client.createNote(
+            const id = await api.notes.createNote(
+                getCsrfToken(),
                 new CreateNoteCommand({
                     title: 'Новая заметка',
                     content: '',
@@ -118,8 +116,9 @@ export function NotesWorkspace() {
         setError('');
 
         try {
-            await client.updateNote(
+            await api.notes.updateNote(
                 updatedNote.id,
+                getCsrfToken(),
                 new UpdateNoteCommand({
                     noteId: updatedNote.id,
                     title: updatedNote.title,
@@ -145,14 +144,12 @@ export function NotesWorkspace() {
         setError('');
 
         try {
-            await client.deleteNote(selectedNote.id);
+            await api.notes.deleteNote(selectedNote.id, getCsrfToken());
 
-            const remaining = notes.filter(
-                note => note.id !== selectedNote.id
+            setNotes(current =>
+                current.filter(note => note.id !== selectedNote.id)
             );
-
-            setNotes(remaining);
-            setSelectedNoteId(remaining[0]?.id ?? null);
+            setSelectedNoteId(null);
         } catch {
             setError('Не удалось переместить заметку в архив.');
         }
@@ -164,56 +161,52 @@ export function NotesWorkspace() {
         setError('');
 
         try {
-            await client.restoreNote(selectedNote.id);
+            await api.notes.restoreNote(selectedNote.id, getCsrfToken());
+
+            const restoredNote = selectedNote;
 
             setArchivedNotes(current =>
-                current.filter(note => note.id !== selectedNote.id)
+                current.filter(note => note.id !== restoredNote.id)
             );
 
-            setNotes(current => [...current, selectedNote]);
             setMode('active');
-            setSelectedNoteId(selectedNote.id);
+            await loadNotes();
+            setSelectedNoteId(restoredNote.id);
         } catch {
             setError('Не удалось восстановить заметку.');
         }
     };
 
     const createTag = async (name, color) => {
-        await tagsClient.createTag(
-            new CreateTagCommand({
-                name,
-                color,
-            })
+        await api.tags.createTag(
+            getCsrfToken(),
+            new CreateTagCommand({ name, color })
         );
 
         await loadTags();
     };
 
     const updateTag = async (tagId, name, color) => {
-        await tagsClient.updateTag(
+        await api.tags.updateTag(
             tagId,
-            new UpdateTagCommand({
-                tagId,
-                name,
-                color,
-            })
+            getCsrfToken(),
+            new UpdateTagCommand({ tagId, name, color })
         );
 
         await loadTags();
     };
 
     const archiveTag = async (tagId) => {
-        await tagsClient.deleteTag(tagId);
+        await api.tags.deleteTag(tagId, getCsrfToken());
         await loadTags();
     };
 
     const restoreTag = async (tagId) => {
-        await tagsClient.restoreTag(tagId);
+        await api.tags.restoreTag(tagId, getCsrfToken());
         await Promise.all([loadTags(), loadArchivedTags()]);
     };
 
     const currentNotes = mode === 'active' ? notes : archivedNotes;
-
     const selectedNote = currentNotes.find(
         note => note.id === selectedNoteId
     );
@@ -233,6 +226,7 @@ export function NotesWorkspace() {
                 onRestore={restoreTag}
                 onLoadArchived={loadArchivedTags}
             />
+
             <div className="notes-sidebar">
                 <div className="notes-sidebar-header">
                     <h2>{mode === 'active' ? 'Мои заметки' : 'Архив'}</h2>
@@ -288,8 +282,7 @@ export function NotesWorkspace() {
 
             {error && (
                 <p className="error" role="alert">
-                    {error}
-                    {' '}
+                    {error}{' '}
                     <button
                         type="button"
                         onClick={mode === 'active' ? loadNotes : loadArchivedNotes}
@@ -311,6 +304,7 @@ export function NotesWorkspace() {
                     {selectedNote ? (
                         <>
                             <h2>{selectedNote.title}</h2>
+
                             <pre className="notes-archived-content">
                                 {selectedNote.content}
                             </pre>
