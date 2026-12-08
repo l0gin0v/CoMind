@@ -1,7 +1,4 @@
-﻿using CoMind.Application.Common.Interfaces;
-using CoMind.Infrastructure.Data;
-using CoMind.Infrastructure.Data.Interceptors;
-using CoMind.Infrastructure.Identity;
+﻿using CoMind.Application.Features.Sync.Interfaces;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -25,6 +22,11 @@ public static class DependencyInjection
             options.AddInterceptors(sp.GetServices<ISaveChangesInterceptor>());
             options.UseNpgsql(connectionString);
         });
+        
+        builder.Services.AddScoped<INoteRepository, NoteRepository>();
+        builder.Services.AddScoped<ITagRepository, TagRepository>();
+        builder.Services.AddScoped<ICommentRepository, CommentRepository>();
+        builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         builder.EnrichNpgsqlDbContext<ApplicationDbContext>();
         
@@ -49,5 +51,9 @@ public static class DependencyInjection
 
         builder.Services.AddSingleton(TimeProvider.System);
         builder.Services.AddTransient<IIdentityService, IdentityService>();
+        
+        builder.Services.AddScoped<
+            IProcessedSyncOperationRepository,
+            ProcessedSyncOperationRepository>();
     }
 }

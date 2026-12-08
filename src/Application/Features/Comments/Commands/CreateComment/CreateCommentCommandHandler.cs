@@ -22,10 +22,18 @@ public sealed class CreateCommentCommandHandler(
 
         if (note is null)
             throw new KeyNotFoundException("Заметка не найдена.");
+        
+        if (!string.Equals(
+                note.UserId,
+                userId.Trim(),
+                StringComparison.Ordinal))
+        {
+            throw new UnauthorizedAccessException();
+        }
 
         var comment = Comment.Create(
             note,
-            userId,
+            userId.Trim(),
             request.Content);
 
         await commentRepository.AddAsync(comment, cancellationToken);

@@ -2,7 +2,8 @@ namespace CoMind.Application.Features.Comments.Queries.GetArchivedComments;
 
 public sealed class GetArchivedCommentsQueryHandler(
     INoteRepository noteRepository,
-    ICommentRepository commentRepository)
+    ICommentRepository commentRepository,
+    IUser user)
     : IRequestHandler<GetArchivedCommentsQuery, IReadOnlyList<CommentDto>>
 {
     public async Task<IReadOnlyList<CommentDto>> Handle(
@@ -16,6 +17,19 @@ public sealed class GetArchivedCommentsQueryHandler(
         if (note is null)
             throw new KeyNotFoundException("Заметка не найдена.");
 
+        var userId = user.Id;
+
+        if (string.IsNullOrWhiteSpace(userId))
+            throw new UnauthorizedAccessException();
+
+        if (!string.Equals(
+                note.UserId,
+                userId.Trim(),
+                StringComparison.Ordinal))
+        {
+            throw new UnauthorizedAccessException();
+        }
+        
         var comments = await commentRepository.GetByNoteIdAsync(
             request.NoteId,
             cancellationToken);
