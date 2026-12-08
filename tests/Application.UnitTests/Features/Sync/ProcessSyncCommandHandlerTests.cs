@@ -1,4 +1,3 @@
-
 using CoMind.Application.Common.Interfaces;
 using CoMind.Application.Features.Sync.Commands.ProcessSync;
 using CoMind.Application.Features.Sync.Interfaces;

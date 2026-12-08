@@ -218,6 +218,7 @@ public sealed class ProcessSyncCommandHandler(
                 snapshot.Content,
                 operation.EntityId);
 
+            await ApplyNoteTagAsync(note, snapshot.TagId, userId, ct);
             await notes.AddAsync(note, ct);
 
             note.ApplyServerVersion(SyncVersion.From(1));
@@ -378,12 +379,11 @@ public sealed class ProcessSyncCommandHandler(
             if (current.IsDeleted)
                 current.Restore(userId);
 
-            var color = snapshot.Color is null
-                ? null
-                : Color.From(snapshot.Color);
+            var name = TagName.Create(snapshot.Name);
+            var color = snapshot.Color is null ? null : Color.From(snapshot.Color);
 
-            if (current.Name.Value != snapshot.Name ||
-                current.Color != color)
+            if (!current.Name.Equals(name) ||
+                !Equals(current.Color, color))
             {
                 current.Update(snapshot.Name, color);
             }
