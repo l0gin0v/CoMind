@@ -380,6 +380,7 @@ button.danger,
   min-width: 0;
   border-right: 1px solid var(--pico-muted-border-color);
   padding-right: 1rem;
+  color: var(--pico-color);
 }
 
 .notes-list {
@@ -399,12 +400,14 @@ button.danger,
   text-align: left;
   border: none;
   background: transparent;
-  color: var(--pico-color);
+  color: inherit !important;
+  -webkit-text-fill-color: currentColor !important;
   box-shadow: none;
 
   &[aria-current="true"] {
     background: var(--pico-primary-background);
-    color: var(--pico-primary-inverse);
+    color: var(--pico-primary-inverse) !important;
+    -webkit-text-fill-color: var(--pico-primary-inverse);
   }
 
   &:hover:not([aria-current="true"]) {
