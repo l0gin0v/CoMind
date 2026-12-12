@@ -27,7 +27,15 @@ export function TagsSidebar({
     const [editingName, setEditingName] = useState('');
     const [editingColor, setEditingColor] = useState(supportedColors[0]);
     const [showArchived, setShowArchived] = useState(false);
+    const [isBusy, setIsBusy] = useState(false);
     const [error, setError] = useState('');
+
+    const closeCreate = () => {
+        setIsCreating(false);
+        setName('');
+        setColor(supportedColors[0]);
+        setError('');
+    };
 
     const handleCreate = async (event) => {
         event.preventDefault();
@@ -37,17 +45,24 @@ export function TagsSidebar({
             return;
         }
 
+        if (isBusy) return;
+
+        setIsBusy(true);
+        setError('');
+
         try {
-            setError('');
             await onCreate(name.trim(), color);
-            setName('');
-            setIsCreating(false);
+            closeCreate();
         } catch {
             setError('Не удалось создать тег.');
+        } finally {
+            setIsBusy(false);
         }
     };
 
     const startEditing = (tag) => {
+        setIsCreating(false);
+        setName('');
         setEditingTagId(tag.id);
         setEditingName(tag.name);
         setEditingColor(tag.color || supportedColors[0]);
@@ -62,6 +77,8 @@ export function TagsSidebar({
             return;
         }
 
+        if (isBusy) return;
+
         const originalTag = tags.find(tag => tag.id === editingTagId);
 
         if (
@@ -73,44 +90,68 @@ export function TagsSidebar({
             return;
         }
 
+        setIsBusy(true);
+        setError('');
+
         try {
-            setError('');
             await onUpdate(editingTagId, editingName.trim(), editingColor);
             setEditingTagId(null);
         } catch {
             setError('Не удалось изменить тег.');
+        } finally {
+            setIsBusy(false);
         }
     };
 
     const handleArchive = async (tagId) => {
+        if (isBusy) return;
+
+        setIsBusy(true);
+        setError('');
+
         try {
-            setError('');
             await onArchive(tagId);
         } catch {
             setError('Не удалось архивировать тег. Возможно, он назначен заметке.');
+        } finally {
+            setIsBusy(false);
         }
     };
 
     const handleRestore = async (tagId) => {
+        if (isBusy) return;
+
+        setIsBusy(true);
+        setError('');
+
         try {
-            setError('');
             await onRestore(tagId);
         } catch {
             setError('Не удалось восстановить тег.');
+        } finally {
+            setIsBusy(false);
         }
     };
 
     const toggleArchived = async () => {
-        const nextValue = !showArchived;
-        setShowArchived(nextValue);
+        if (isBusy) return;
 
-        if (nextValue) {
-            try {
-                setError('');
-                await onLoadArchived();
-            } catch {
-                setError('Не удалось загрузить архив тегов.');
-            }
+        if (showArchived) {
+            setShowArchived(false);
+            setError('');
+            return;
+        }
+
+        setIsBusy(true);
+        setError('');
+
+        try {
+            await onLoadArchived();
+            setShowArchived(true);
+        } catch {
+            setError('Не удалось загрузить архив тегов.');
+        } finally {
+            setIsBusy(false);
         }
     };
 
@@ -123,7 +164,12 @@ export function TagsSidebar({
                     <button
                         type="button"
                         className="icon-btn"
-                        onClick={() => setIsCreating(value => !value)}
+                        onClick={() => {
+                            setIsCreating(value => !value);
+                            setEditingTagId(null);
+                            setError('');
+                        }}
+                        disabled={isBusy}
                         aria-label="Создать тег"
                         title="Создать тег"
                     >
@@ -142,6 +188,7 @@ export function TagsSidebar({
                         maxLength={50}
                         aria-label="Название тега"
                         autoFocus
+                        disabled={isBusy}
                     />
 
                     <label>
@@ -149,6 +196,7 @@ export function TagsSidebar({
                         <select
                             value={color}
                             onChange={event => setColor(event.target.value)}
+                            disabled={isBusy}
                         >
                             {supportedColors.map(value => (
                                 <option key={value} value={value}>{value}</option>
@@ -157,11 +205,14 @@ export function TagsSidebar({
                     </label>
 
                     <div className="tag-form-actions">
-                        <button type="submit">Создать</button>
+                        <button type="submit" disabled={isBusy}>
+                            Создать
+                        </button>
                         <button
                             type="button"
                             className="secondary"
-                            onClick={() => setIsCreating(false)}
+                            onClick={closeCreate}
+                            disabled={isBusy}
                         >
                             Отмена
                         </button>
@@ -173,6 +224,7 @@ export function TagsSidebar({
                 type="button"
                 className="tags-archive-toggle"
                 onClick={toggleArchived}
+                disabled={isBusy}
             >
                 {showArchived ? '← Активные теги' : 'Архив тегов'}
             </button>
@@ -191,25 +243,28 @@ export function TagsSidebar({
                                         maxLength={50}
                                         aria-label="Название тега"
                                         autoFocus
+                                        disabled={isBusy}
                                     />
 
                                     <select
                                         value={editingColor}
                                         onChange={event => setEditingColor(event.target.value)}
                                         aria-label="Цвет тега"
+                                        disabled={isBusy}
                                     >
                                         {supportedColors.map(value => (
                                             <option key={value} value={value}>{value}</option>
                                         ))}
                                     </select>
 
-                                    <button type="submit" aria-label="Сохранить">
+                                    <button type="submit" aria-label="Сохранить" disabled={isBusy}>
                                         <Check size={16} />
                                     </button>
                                     <button
                                         type="button"
                                         aria-label="Отменить"
                                         onClick={() => setEditingTagId(null)}
+                                        disabled={isBusy}
                                     >
                                         <X size={16} />
                                     </button>
@@ -228,6 +283,7 @@ export function TagsSidebar({
                                         onClick={() => startEditing(tag)}
                                         aria-label={`Изменить тег ${tag.name}`}
                                         title="Изменить"
+                                        disabled={isBusy}
                                     >
                                         <Pencil size={15} />
                                     </button>
@@ -238,6 +294,7 @@ export function TagsSidebar({
                                         onClick={() => handleArchive(tag.id)}
                                         aria-label={`Архивировать тег ${tag.name}`}
                                         title="Архивировать"
+                                        disabled={isBusy}
                                     >
                                         <Archive size={15} />
                                     </button>
@@ -262,6 +319,7 @@ export function TagsSidebar({
                                 onClick={() => handleRestore(tag.id)}
                                 aria-label={`Восстановить тег ${tag.name}`}
                                 title="Восстановить"
+                                disabled={isBusy}
                             >
                                 <RotateCcw size={15} />
                             </button>

@@ -20,7 +20,7 @@ public sealed class DeleteNoteCommandHandler(
             cancellationToken);
 
         if (note is null)
-            throw new KeyNotFoundException("Заметка не найдена.");
+            throw new NotFoundException(request.NoteId.ToString(), "Заметка");
 
         note.Delete(userId);
 

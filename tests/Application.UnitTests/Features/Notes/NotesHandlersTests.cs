@@ -1,3 +1,4 @@
+using Ardalis.GuardClauses;
 using CoMind.Application.Common.Interfaces;
 using CoMind.Application.Features.Notes.Commands.CreateNote;
 using CoMind.Application.Features.Notes.Commands.DeleteNote;
@@ -239,7 +240,7 @@ public sealed class NotesHandlersTests
             _unitOfWork.Object,
             _user.Object);
 
-        await Should.ThrowAsync<KeyNotFoundException>(() =>
+        await Should.ThrowAsync<NotFoundException>(() =>
             handler.Handle(
                 new UpdateNoteCommand(noteId, "Title", "Content", null),
                 CancellationToken.None));
@@ -295,7 +296,7 @@ public sealed class NotesHandlersTests
             _unitOfWork.Object,
             _user.Object);
 
-        await Should.ThrowAsync<KeyNotFoundException>(() =>
+        await Should.ThrowAsync<NotFoundException>(() =>
             handler.Handle(
                 new UpdateNoteCommand(note.Id, "Test note", "Test content", tagId),
                 CancellationToken.None));
@@ -412,7 +413,7 @@ public sealed class NotesHandlersTests
             _unitOfWork.Object,
             _user.Object);
 
-        await Should.ThrowAsync<KeyNotFoundException>(() =>
+        await Should.ThrowAsync<NotFoundException>(() =>
             handler.Handle(new DeleteNoteCommand(noteId), CancellationToken.None));
 
         _unitOfWork.Verify(
@@ -485,7 +486,7 @@ public sealed class NotesHandlersTests
             _unitOfWork.Object,
             _user.Object);
 
-        await Should.ThrowAsync<KeyNotFoundException>(() =>
+        await Should.ThrowAsync<NotFoundException>(() =>
             handler.Handle(new RestoreNoteCommand(noteId), CancellationToken.None));
 
         _unitOfWork.Verify(

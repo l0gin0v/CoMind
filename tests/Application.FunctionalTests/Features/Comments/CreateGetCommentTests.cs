@@ -56,7 +56,7 @@ public sealed class CreateGetCommentTests(PostgresDatabaseFixture fixture)
         var ct = TestContext.Current.CancellationToken;
         SetUser($"user-{Guid.NewGuid():N}");
 
-        await Assert.ThrowsAsync<KeyNotFoundException>(() =>
+        await Assert.ThrowsAsync<NotFoundException>(() =>
             Mediator.Send(
                 new CreateCommentCommand(Guid.NewGuid(), "Comment"), ct));
     }

@@ -21,7 +21,7 @@ public sealed class UpdateNoteCommandHandler(
             cancellationToken);
 
         if (note is null)
-            throw new KeyNotFoundException("Заметка не найдена.");
+            throw new NotFoundException(request.NoteId.ToString(), "Заметка");
 
         if (!string.Equals(
                 note.UserId,
@@ -50,7 +50,7 @@ public sealed class UpdateNoteCommandHandler(
                 cancellationToken);
 
             if (newTag is null)
-                throw new KeyNotFoundException("Тег не найден.");
+                throw new NotFoundException(request.TagId.Value.ToString(), "Тег");
             
             if (!string.Equals(
                     newTag.UserId,

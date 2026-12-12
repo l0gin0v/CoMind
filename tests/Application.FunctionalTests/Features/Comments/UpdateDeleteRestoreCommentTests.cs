@@ -173,7 +173,7 @@ public sealed class UpdateDeleteRestoreCommentTests(PostgresDatabaseFixture fixt
         var ct = TestContext.Current.CancellationToken;
         SetUser($"user-{Guid.NewGuid():N}");
 
-        await Assert.ThrowsAsync<KeyNotFoundException>(() =>
+        await Assert.ThrowsAsync<NotFoundException>(() =>
             Mediator.Send(
                 new UpdateCommentCommand(Guid.NewGuid(), "Content"), ct));
     }

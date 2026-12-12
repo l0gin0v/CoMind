@@ -1,3 +1,4 @@
+using Ardalis.GuardClauses;
 using CoMind.Application.Common.Interfaces;
 using CoMind.Application.Features.Comments.Commands.CreateComment;
 using CoMind.Application.Features.Comments.Commands.DeleteComment;
@@ -141,7 +142,7 @@ public class CommentsHandlersTests
             _unitOfWork.Object,
             _user.Object);
 
-        await Should.ThrowAsync<KeyNotFoundException>(
+        await Should.ThrowAsync<NotFoundException>(
             () => handler.Handle(
                 new CreateCommentCommand(Guid.NewGuid(), "Комментарий"),
                 CancellationToken.None));

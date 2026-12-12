@@ -20,7 +20,7 @@ public sealed class RestoreTagCommandHandler(
             cancellationToken);
 
         if (tag is null)
-            throw new KeyNotFoundException("Тег не найден.");
+            throw new NotFoundException(request.TagId.ToString(), "Тег");
 
         if (!string.Equals(
                 tag.UserId,

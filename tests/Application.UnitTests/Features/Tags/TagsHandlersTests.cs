@@ -1,3 +1,4 @@
+using Ardalis.GuardClauses;
 using CoMind.Application.Common.Interfaces;
 using CoMind.Application.Features.Tags.Commands.CreateTag;
 using CoMind.Application.Features.Tags.Commands.DeleteTag;
@@ -158,7 +159,7 @@ public sealed class TagsHandlersTests
             _unitOfWork.Object,
             _user.Object);
 
-        await Should.ThrowAsync<KeyNotFoundException>(
+        await Should.ThrowAsync<NotFoundException>(
             () => handler.Handle(
                 new DeleteTagCommand(Guid.NewGuid()),
                 CancellationToken.None));
@@ -264,7 +265,7 @@ public sealed class TagsHandlersTests
             _unitOfWork.Object,
             _user.Object);
 
-        await Should.ThrowAsync<KeyNotFoundException>(
+        await Should.ThrowAsync<NotFoundException>(
             () => handler.Handle(
                 new RestoreTagCommand(Guid.NewGuid()),
                 CancellationToken.None));
@@ -364,7 +365,7 @@ public sealed class TagsHandlersTests
             _unitOfWork.Object,
             _user.Object);
 
-        await Should.ThrowAsync<KeyNotFoundException>(
+        await Should.ThrowAsync<NotFoundException>(
             () => handler.Handle(
                 new UpdateTagCommand(Guid.NewGuid(), "Updated", null),
                 CancellationToken.None));

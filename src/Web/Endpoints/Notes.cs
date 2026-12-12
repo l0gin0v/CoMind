@@ -15,6 +15,8 @@ public class Notes : IEndpointGroup
     public static void Map(RouteGroupBuilder groupBuilder)
     {
         groupBuilder.RequireAuthorization();
+        
+        groupBuilder.AddEndpointFilter<AntiforgeryEndpointFilter>();
 
         groupBuilder.MapGet("/", GetNotes)
             .WithName("GetNotes")
@@ -30,15 +32,18 @@ public class Notes : IEndpointGroup
 
         groupBuilder.MapPut("/{id:guid}", UpdateNote)
             .WithName("UpdateNote")
-            .WithSummary("Update a note");
+            .WithSummary("Update a note")
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         groupBuilder.MapDelete("/{id:guid}", DeleteNote)
             .WithName("DeleteNote")
-            .WithSummary("Delete a note");
+            .WithSummary("Delete a note")
+            .ProducesProblem(StatusCodes.Status404NotFound);
 
         groupBuilder.MapPost("/{id:guid}/restore", RestoreNote)
             .WithName("RestoreNote")
-            .WithSummary("Restore an archived note");
+            .WithSummary("Restore an archived note")
+            .ProducesProblem(StatusCodes.Status404NotFound);
     }
 
     private static async Task<Ok<IReadOnlyList<NoteDto>>> GetNotes(

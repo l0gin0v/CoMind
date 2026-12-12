@@ -25,8 +25,13 @@ public sealed class GetArchivedNotesQueryHandler(
                 note.Title.Value,
                 note.Content.Markdown,
                 note.TagId,
+                note.SyncVersion.Value,
                 note.CreatedAt,
-                note.UpdatedAt))
+                note.CreatedBy,
+                note.UpdatedAt,
+                note.UpdatedBy,
+                note.DeletedAt,
+                note.DeletedBy))
             .ToList();
     }
 }

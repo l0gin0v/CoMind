@@ -24,6 +24,8 @@ else
     app.UseHsts();
 }
 
+app.UseExceptionHandler();
+
 app.UseHttpsRedirection();
 
 app.UseAuthentication();
@@ -34,8 +36,6 @@ app.UseFileServer();
 app.MapOpenApi();
 app.MapScalarApiReference();
 
-app.UseExceptionHandler();
-
 
 app.MapDefaultEndpoints();
 app.MapEndpoints(typeof(Program).Assembly);
@@ -43,3 +43,5 @@ app.MapEndpoints(typeof(Program).Assembly);
 app.MapFallbackToFile("index.html");
 
 app.Run();
+
+public partial class Program { }

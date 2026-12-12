@@ -60,7 +60,7 @@ public sealed class DeleteTagTests(PostgresDatabaseFixture fixture)
         var ct = TestContext.Current.CancellationToken;
         SetUser($"user-{Guid.NewGuid():N}");
 
-        await Assert.ThrowsAsync<KeyNotFoundException>(() =>
+        await Assert.ThrowsAsync<NotFoundException>(() =>
             Mediator.Send(new DeleteTagCommand(Guid.NewGuid()), ct));
     }
 }
