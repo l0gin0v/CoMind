@@ -39,12 +39,12 @@ export function NoteEditor({
         setError('');
 
         try {
-            await onSave({
-                id: note.id,
+            await onSave(
+                note.id,
                 title,
                 content,
-                tagId: tagId || null,
-            });
+                tagId || undefined
+            );
         } catch {
             setError('Не удалось сохранить заметку.');
         } finally {
@@ -59,7 +59,7 @@ export function NoteEditor({
         setError('');
 
         try {
-            await onArchive();
+            await onArchive(note.id);
         } catch {
             setError('Не удалось переместить заметку в архив.');
         } finally {

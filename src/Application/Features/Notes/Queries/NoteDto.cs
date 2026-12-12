@@ -5,5 +5,10 @@ public sealed record NoteDto(
     string Title,
     string Content,
     Guid? TagId,
+    long SyncVersion,
     DateTimeOffset CreatedAt,
-    DateTimeOffset UpdatedAt);
+    string? CreatedBy,
+    DateTimeOffset UpdatedAt,
+    string? UpdatedBy,
+    DateTimeOffset? DeletedAt,
+    string? DeletedBy);

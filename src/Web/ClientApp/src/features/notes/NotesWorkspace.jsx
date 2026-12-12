@@ -1,13 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { NoteEditor } from './NoteEditor';
-import {
-    CreateNoteCommand,
-    UpdateNoteCommand,
-    CreateTagCommand,
-    UpdateTagCommand,
-} from '../../web-api-client';
-import { api, getCsrfToken } from '../../api/api-client';
 import { TagsSidebar } from '../tags/TagsSidebar';
+import { localRepository } from '../../db/local-repository';
+import { cacheService } from '../../db/cache-service';
+import { syncService } from '../../sync/sync-service';
 
 export function NotesWorkspace() {
     const [notes, setNotes] = useState([]);
@@ -18,67 +14,124 @@ export function NotesWorkspace() {
     const [mode, setMode] = useState('active');
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState('');
+    const [isOnline, setIsOnline] = useState(navigator.onLine);
 
     const loadNotes = useCallback(async () => {
-        setIsLoading(true);
-        setError('');
+        const allNotes = await localRepository.getNotes();
+        const active = allNotes.filter(note => !note.isDeleted);
 
-        try {
-            const result = await api.notes.getNotes();
-            setNotes(result);
-            setSelectedNoteId(currentId =>
-                result.some(note => note.id === currentId)
-                    ? currentId
-                    : result[0]?.id ?? null
-            );
-        } catch {
-            setError('Не удалось загрузить заметки.');
-        } finally {
-            setIsLoading(false);
-        }
+        setNotes(active);
+        setSelectedNoteId(current =>
+            active.some(note => note.id === current)
+                ? current
+                : active[0]?.id ?? null
+        );
     }, []);
 
     const loadArchivedNotes = useCallback(async () => {
-        setIsLoading(true);
-        setError('');
-
-        try {
-            const result = await api.notes.getArchivedNotes();
-            setArchivedNotes(result);
-            setSelectedNoteId(currentId =>
-                result.some(note => note.id === currentId)
-                    ? currentId
-                    : result[0]?.id ?? null
-            );
-        } catch {
-            setError('Не удалось загрузить архив.');
-        } finally {
-            setIsLoading(false);
-        }
+        const allNotes = await localRepository.getNotes();
+        setArchivedNotes(allNotes.filter(note => note.isDeleted));
     }, []);
 
     const loadTags = useCallback(async () => {
-        try {
-            const result = await api.tags.getTags();
-            setTags(result);
-        } catch {
-            setError('Не удалось загрузить теги.');
-        }
+        const allTags = await localRepository.getTags();
+        setTags(allTags.filter(tag => !tag.isDeleted));
     }, []);
 
     const loadArchivedTags = useCallback(async () => {
-        try {
-            const result = await api.tags.getArchivedTags();
-            setArchivedTags(result);
-        } catch {
-            setError('Не удалось загрузить архив тегов.');
-        }
+        const allTags = await localRepository.getTags();
+        setArchivedTags(allTags.filter(tag => tag.isDeleted));
     }, []);
 
     useEffect(() => {
-        loadNotes();
-        loadTags();
-    }, [loadNotes, loadTags]);
+        const initialize = async () => {
+            try {
+                if (navigator.onLine) {
+                    await cacheService.refresh();
+                    await syncService.synchronize();
+                }
+
+                await Promise.all([
+                    loadNotes(),
+                    loadArchivedNotes(),
+                    loadTags(),
+                    loadArchivedTags()
+                ]);
+            } catch (error) {
+                setError(error.message);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        initialize();
+    }, [
+        loadNotes,
+        loadArchivedNotes,
+        loadTags,
+        loadArchivedTags
+    ]);
+
+    useEffect(() => {
+        let serverAvailable = true;
+        let isChecking = false;
+
+        const checkConnection = async () => {
+            if (isChecking) return;
+
+            isChecking = true;
+
+            try {
+                const response = await fetch('/api/Users/antiforgery-token', {
+                    method: 'GET',
+                    cache: 'no-store',
+                    credentials: 'same-origin'
+                });
+
+                if (!response.ok) {
+                    serverAvailable = false;
+                    setIsOnline(false);
+                    return;
+                }
+
+                setIsOnline(true);
+
+                if (!serverAvailable) {
+                    try {
+                        await syncService.synchronize();
+                        await cacheService.refresh();
+
+                        await Promise.all([
+                            loadNotes(),
+                            loadArchivedNotes(),
+                            loadTags(),
+                            loadArchivedTags()
+                        ]);
+
+                        serverAvailable = true;
+                    } catch {
+                        serverAvailable = false;
+                    }
+                }
+            } catch {
+                serverAvailable = false;
+                setIsOnline(false);
+            } finally {
+                isChecking = false;
+            }
+        };
+
+        const intervalId = window.setInterval(checkConnection, 5000);
+
+        checkConnection();
+
+        return () => window.clearInterval(intervalId);
+    }, [
+        loadNotes,
+        loadArchivedNotes,
+        loadTags,
+        loadArchivedTags
+    ]);
 
     const switchMode = async (nextMode) => {
         if (nextMode === mode) return;
@@ -94,116 +147,80 @@ export function NotesWorkspace() {
     };
 
     const createNote = async () => {
-        setError('');
-
         try {
-            const id = await api.notes.createNote(
-                getCsrfToken(),
-                new CreateNoteCommand({
-                    title: 'Новая заметка',
-                    content: '',
-                })
-            );
-
+            const note = await localRepository.createNote('Новая заметка', '');
             await loadNotes();
-            setSelectedNoteId(id);
-        } catch {
-            setError('Не удалось создать заметку.');
+            setSelectedNoteId(note.id);
+        } catch (error) {
+            setError(error.message);
         }
     };
 
-    const updateNote = async (updatedNote) => {
-        setError('');
-
+    const updateNote = async (id, title, content, tagId) => {
         try {
-            await api.notes.updateNote(
-                updatedNote.id,
-                getCsrfToken(),
-                new UpdateNoteCommand({
-                    noteId: updatedNote.id,
-                    title: updatedNote.title,
-                    content: updatedNote.content,
-                    tagId: updatedNote.tagId || undefined,
-                })
-            );
-
-            setNotes(current =>
-                current.map(note =>
-                    note.id === updatedNote.id ? updatedNote : note
-                )
-            );
-        } catch {
-            setError('Не удалось сохранить заметку.');
+            await localRepository.updateNote(id, { title, content, tagId });
             await loadNotes();
+        } catch (error) {
+            setError(error.message);
         }
     };
 
-    const archiveNote = async () => {
-        if (!selectedNote) return;
-
-        setError('');
-
+    const archiveNote = async (id) => {
         try {
-            await api.notes.deleteNote(selectedNote.id, getCsrfToken());
-
-            setNotes(current =>
-                current.filter(note => note.id !== selectedNote.id)
-            );
-            setSelectedNoteId(null);
-        } catch {
-            setError('Не удалось переместить заметку в архив.');
+            await localRepository.archiveNote(id);
+            await loadNotes();
+            await loadArchivedNotes();
+        } catch (error) {
+            setError(error.message);
         }
     };
 
-    const restoreNote = async () => {
-        if (!selectedNote) return;
-
-        setError('');
-
+    const restoreNote = async (id) => {
         try {
-            await api.notes.restoreNote(selectedNote.id, getCsrfToken());
-
-            const restoredNote = selectedNote;
-
-            setArchivedNotes(current =>
-                current.filter(note => note.id !== restoredNote.id)
-            );
-
-            setMode('active');
+            await localRepository.restoreNote(id);
             await loadNotes();
-            setSelectedNoteId(restoredNote.id);
-        } catch {
-            setError('Не удалось восстановить заметку.');
+            await loadArchivedNotes();
+        } catch (error) {
+            setError(error.message);
         }
     };
 
     const createTag = async (name, color) => {
-        await api.tags.createTag(
-            getCsrfToken(),
-            new CreateTagCommand({ name, color })
-        );
-
-        await loadTags();
+        try {
+            await localRepository.createTag(name, color);
+            await loadTags();
+        } catch (error) {
+            setError(error.message);
+        }
     };
 
-    const updateTag = async (tagId, name, color) => {
-        await api.tags.updateTag(
-            tagId,
-            getCsrfToken(),
-            new UpdateTagCommand({ tagId, name, color })
-        );
-
-        await loadTags();
+    const updateTag = async (id, name, color) => {
+        try {
+            await localRepository.updateTag(id, name, color);
+            await loadTags();
+        } catch (error) {
+            setError(error.message);
+        }
     };
 
-    const archiveTag = async (tagId) => {
-        await api.tags.deleteTag(tagId, getCsrfToken());
-        await loadTags();
+    const archiveTag = async (id) => {
+        try {
+            await localRepository.archiveTag(id);
+            await loadTags();
+            await loadArchivedTags();
+        } catch (error) {
+            setError(error.message);
+        }
     };
 
-    const restoreTag = async (tagId) => {
-        await api.tags.restoreTag(tagId, getCsrfToken());
-        await Promise.all([loadTags(), loadArchivedTags()]);
+    const restoreTag = async (id) => {
+        try {
+            await localRepository.restoreTag(id);
+            await loadTags();
+            await loadArchivedTags();
+        } catch (error) {
+            setError(error.message);
+        }
     };
 
     const currentNotes = mode === 'active' ? notes : archivedNotes;
@@ -217,6 +234,9 @@ export function NotesWorkspace() {
 
     return (
         <section className="notes-workspace">
+            <div className={`connection-status ${isOnline ? 'online' : 'offline'}`}>
+                {isOnline ? 'В сети' : 'Не в сети'}
+            </div>
             <TagsSidebar
                 tags={tags}
                 archivedTags={archivedTags}
@@ -278,19 +298,19 @@ export function NotesWorkspace() {
                         </li>
                     ))}
                 </ul>
-            </div>
 
-            {error && (
-                <p className="error" role="alert">
-                    {error}{' '}
-                    <button
-                        type="button"
-                        onClick={mode === 'active' ? loadNotes : loadArchivedNotes}
-                    >
-                        Повторить
-                    </button>
-                </p>
-            )}
+                {error && (
+                    <p className="error" role="alert">
+                        {error}{' '}
+                        <button
+                            type="button"
+                            onClick={mode === 'active' ? loadNotes : loadArchivedNotes}
+                        >
+                            Повторить
+                        </button>
+                    </p>
+                )}
+            </div>
 
             {mode === 'active' ? (
                 <NoteEditor
@@ -312,7 +332,7 @@ export function NotesWorkspace() {
                             <div className="notes-editor-actions">
                                 <button
                                     type="button"
-                                    onClick={restoreNote}
+                                    onClick={() => restoreNote(selectedNote.id)}
                                 >
                                     Восстановить
                                 </button>

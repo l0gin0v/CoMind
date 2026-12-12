@@ -1236,18 +1236,14 @@ export class UsersClient {
      * @param x_CSRF_TOKEN Antiforgery request token.
      * @return OK
      */
-    logout(x_CSRF_TOKEN: string, body: any): Promise<void> {
+    logout(x_CSRF_TOKEN: string): Promise<void> {
         let url_ = this.baseUrl + "/api/Users/logout";
         url_ = url_.replace(/[?&]$/, "");
 
-        const content_ = JSON.stringify(body);
-
         let options_: RequestInit = {
-            body: content_,
             method: "POST",
             headers: {
                 "X-CSRF-TOKEN": x_CSRF_TOKEN !== undefined && x_CSRF_TOKEN !== null ? "" + x_CSRF_TOKEN : "",
-                "Content-Type": "application/json",
             }
         };
 
@@ -2478,8 +2474,13 @@ export class NoteDto implements INoteDto {
     title!: string;
     content!: string;
     tagId!: string | undefined;
+    syncVersion!: number;
     createdAt!: Date;
+    createdBy!: string | undefined;
     updatedAt!: Date;
+    updatedBy!: string | undefined;
+    deletedAt!: Date | undefined;
+    deletedBy!: string | undefined;
 
     [key: string]: any;
 
@@ -2502,8 +2503,13 @@ export class NoteDto implements INoteDto {
             this.title = _data["title"];
             this.content = _data["content"];
             this.tagId = _data["tagId"];
+            this.syncVersion = _data["syncVersion"];
             this.createdAt = _data["createdAt"] ? new Date(_data["createdAt"].toString()) : undefined as any;
+            this.createdBy = _data["createdBy"];
             this.updatedAt = _data["updatedAt"] ? new Date(_data["updatedAt"].toString()) : undefined as any;
+            this.updatedBy = _data["updatedBy"];
+            this.deletedAt = _data["deletedAt"] ? new Date(_data["deletedAt"].toString()) : undefined as any;
+            this.deletedBy = _data["deletedBy"];
         }
     }
 
@@ -2524,8 +2530,13 @@ export class NoteDto implements INoteDto {
         data["title"] = this.title;
         data["content"] = this.content;
         data["tagId"] = this.tagId;
+        data["syncVersion"] = this.syncVersion;
         data["createdAt"] = this.createdAt ? this.createdAt.toISOString() : undefined as any;
+        data["createdBy"] = this.createdBy;
         data["updatedAt"] = this.updatedAt ? this.updatedAt.toISOString() : undefined as any;
+        data["updatedBy"] = this.updatedBy;
+        data["deletedAt"] = this.deletedAt ? this.deletedAt.toISOString() : undefined as any;
+        data["deletedBy"] = this.deletedBy;
         return data;
     }
 }
@@ -2535,8 +2546,13 @@ export interface INoteDto {
     title: string;
     content: string;
     tagId: string | undefined;
+    syncVersion: number;
     createdAt: Date;
+    createdBy: string | undefined;
     updatedAt: Date;
+    updatedBy: string | undefined;
+    deletedAt: Date | undefined;
+    deletedBy: string | undefined;
 
     [key: string]: any;
 }
@@ -3206,8 +3222,13 @@ export class TagDto implements ITagDto {
     id!: string;
     name!: string;
     color!: string | undefined;
+    syncVersion!: number;
     createdAt!: Date;
+    createdBy!: string | undefined;
     updatedAt!: Date;
+    updatedBy!: string | undefined;
+    deletedAt!: Date | undefined;
+    deletedBy!: string | undefined;
 
     [key: string]: any;
 
@@ -3229,8 +3250,13 @@ export class TagDto implements ITagDto {
             this.id = _data["id"];
             this.name = _data["name"];
             this.color = _data["color"];
+            this.syncVersion = _data["syncVersion"];
             this.createdAt = _data["createdAt"] ? new Date(_data["createdAt"].toString()) : undefined as any;
+            this.createdBy = _data["createdBy"];
             this.updatedAt = _data["updatedAt"] ? new Date(_data["updatedAt"].toString()) : undefined as any;
+            this.updatedBy = _data["updatedBy"];
+            this.deletedAt = _data["deletedAt"] ? new Date(_data["deletedAt"].toString()) : undefined as any;
+            this.deletedBy = _data["deletedBy"];
         }
     }
 
@@ -3250,8 +3276,13 @@ export class TagDto implements ITagDto {
         data["id"] = this.id;
         data["name"] = this.name;
         data["color"] = this.color;
+        data["syncVersion"] = this.syncVersion;
         data["createdAt"] = this.createdAt ? this.createdAt.toISOString() : undefined as any;
+        data["createdBy"] = this.createdBy;
         data["updatedAt"] = this.updatedAt ? this.updatedAt.toISOString() : undefined as any;
+        data["updatedBy"] = this.updatedBy;
+        data["deletedAt"] = this.deletedAt ? this.deletedAt.toISOString() : undefined as any;
+        data["deletedBy"] = this.deletedBy;
         return data;
     }
 }
@@ -3260,8 +3291,13 @@ export interface ITagDto {
     id: string;
     name: string;
     color: string | undefined;
+    syncVersion: number;
     createdAt: Date;
+    createdBy: string | undefined;
     updatedAt: Date;
+    updatedBy: string | undefined;
+    deletedAt: Date | undefined;
+    deletedBy: string | undefined;
 
     [key: string]: any;
 }

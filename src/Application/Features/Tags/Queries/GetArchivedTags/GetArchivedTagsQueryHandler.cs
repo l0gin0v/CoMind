@@ -24,8 +24,13 @@ public sealed class GetArchivedTagsQueryHandler(
                 tag.Id,
                 tag.Name.Value,
                 tag.Color?.Code,
+                tag.SyncVersion.Value,
                 tag.CreatedAt,
-                tag.UpdatedAt))
+                tag.CreatedBy,
+                tag.UpdatedAt,
+                tag.UpdatedBy,
+                tag.DeletedAt,
+                tag.DeletedBy))
             .ToList();
     }
 }

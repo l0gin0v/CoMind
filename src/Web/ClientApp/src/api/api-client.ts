@@ -19,7 +19,6 @@ async function refreshCsrfToken(): Promise<void> {
         throw new Error('Не удалось получить CSRF-токен.');
     }
 
-    // Поддерживаем передачу токена через заголовок или JSON.
     const headerToken =
         response.headers.get('X-CSRF-TOKEN') ??
         response.headers.get('RequestVerificationToken');

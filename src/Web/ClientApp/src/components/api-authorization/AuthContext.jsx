@@ -3,6 +3,7 @@ import { LoginRequest, RegisterRequest } from '../../web-api-client';
 import { api, getCsrfToken } from '../../api/api-client';
 
 const AuthContext = createContext(null);
+const OFFLINE_AUTH_KEY = 'comind-offline-auth';
 
 export function AuthProvider({ children }) {
     const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -12,15 +13,18 @@ export function AuthProvider({ children }) {
         const initialize = async () => {
             try {
                 await api.refreshCsrfToken();
-            } catch (error) {
-                console.error('CSRF initialization failed:', error);
-            }
+            } catch { }
 
             try {
                 await api.users.infoGET();
+                localStorage.setItem(OFFLINE_AUTH_KEY, 'true');
                 setIsAuthenticated(true);
             } catch {
-                setIsAuthenticated(false);
+                const canUseOffline =
+                    !navigator.onLine &&
+                    localStorage.getItem(OFFLINE_AUTH_KEY) === 'true';
+
+                setIsAuthenticated(canUseOffline);
             } finally {
                 setIsLoading(false);
             }
@@ -38,6 +42,7 @@ export function AuthProvider({ children }) {
         );
 
         await api.refreshCsrfToken();
+        localStorage.setItem(OFFLINE_AUTH_KEY, 'true');
         setIsAuthenticated(true);
     };
 
@@ -49,9 +54,14 @@ export function AuthProvider({ children }) {
     };
 
     const logout = async () => {
-        await api.users.logout();
-        setIsAuthenticated(false);
-        await api.refreshCsrfToken();
+        try {
+            if (navigator.onLine) {
+                await api.users.logout();
+            }
+        } finally {
+            localStorage.removeItem(OFFLINE_AUTH_KEY);
+            setIsAuthenticated(false);
+        }
     };
 
     return (

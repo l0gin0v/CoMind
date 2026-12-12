@@ -8,15 +8,18 @@
     <Nullable>enable</Nullable>
     <RootNamespace>CoMind.Web.AcceptanceTests</RootNamespace>
     <AssemblyName>CoMind.Web.AcceptanceTests</AssemblyName>
-    <ReqnrollUseIntermediateOutputPathForCodeBehind>true</ReqnrollUseIntermediateOutputPathForCodeBehind>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" />
-    <PackageReference Include="Reqnroll.NUnit" />
+    <PackageReference Include="Reqnroll.xunit.v3" />
     <PackageReference Include="Microsoft.Playwright" />
     <PackageReference Include="Aspire.Hosting.Testing" />
     <PackageReference Include="Shouldly" />
+    <PackageReference Include="xunit.v3" />
   </ItemGroup>
 
   <ItemGroup>
@@ -24,7 +27,7 @@
     <Using Include="Aspire.Hosting.Testing" />
     <Using Include="Microsoft.Extensions.DependencyInjection" />
     <Using Include="Microsoft.Extensions.Logging" />
-    <Using Include="NUnit.Framework" />
+    <Using Include="Xunit" />
     <Using Include="Reqnroll" />
   </ItemGroup>
 
