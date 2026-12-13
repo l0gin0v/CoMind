@@ -2,13 +2,13 @@ import { useState } from 'react';
 import { Plus, Pencil, Archive, RotateCcw, Check, X } from 'lucide-react';
 
 const supportedColors = [
-    '#E05C4D',
-    '#D98B2B',
-    '#4CAF50',
-    '#26A69A',
-    '#5C6BC0',
-    '#AB47BC',
-    '#78909C',
+    { value: '#E05C4D', label: 'Красный' },
+    { value: '#D98B2B', label: 'Оранжевый' },
+    { value: '#4CAF50', label: 'Зелёный' },
+    { value: '#26A69A', label: 'Бирюзовый' },
+    { value: '#5C6BC0', label: 'Синий' },
+    { value: '#AB47BC', label: 'Фиолетовый' },
+    { value: '#78909C', label: 'Серый' },
 ];
 
 export function TagsSidebar({
@@ -22,10 +22,11 @@ export function TagsSidebar({
                             }) {
     const [isCreating, setIsCreating] = useState(false);
     const [name, setName] = useState('');
-    const [color, setColor] = useState(supportedColors[0]);
+    // Храним именно строку с хексом, а не объект
+    const [color, setColor] = useState(supportedColors[0].value);
     const [editingTagId, setEditingTagId] = useState(null);
     const [editingName, setEditingName] = useState('');
-    const [editingColor, setEditingColor] = useState(supportedColors[0]);
+    const [editingColor, setEditingColor] = useState(supportedColors[0].value);
     const [showArchived, setShowArchived] = useState(false);
     const [isBusy, setIsBusy] = useState(false);
     const [error, setError] = useState('');
@@ -33,7 +34,7 @@ export function TagsSidebar({
     const closeCreate = () => {
         setIsCreating(false);
         setName('');
-        setColor(supportedColors[0]);
+        setColor(supportedColors[0].value);
         setError('');
     };
 
@@ -65,7 +66,7 @@ export function TagsSidebar({
         setName('');
         setEditingTagId(tag.id);
         setEditingName(tag.name);
-        setEditingColor(tag.color || supportedColors[0]);
+        setEditingColor(tag.color || supportedColors[0].value);
         setError('');
     };
 
@@ -84,7 +85,7 @@ export function TagsSidebar({
         if (
             originalTag &&
             originalTag.name === editingName.trim() &&
-            (originalTag.color || supportedColors[0]) === editingColor
+            (originalTag.color || supportedColors[0].value) === editingColor
         ) {
             setEditingTagId(null);
             return;
@@ -191,18 +192,20 @@ export function TagsSidebar({
                         disabled={isBusy}
                     />
 
-                    <label>
-                        Цвет
-                        <select
-                            value={color}
-                            onChange={event => setColor(event.target.value)}
-                            disabled={isBusy}
-                        >
-                            {supportedColors.map(value => (
-                                <option key={value} value={value}>{value}</option>
-                            ))}
-                        </select>
-                    </label>
+                    <div className="color-picker-row">
+                        {supportedColors.map(item => (
+                            <button
+                                key={item.value}
+                                type="button"
+                                className={`color-swatch ${color === item.value ? 'selected' : ''}`}
+                                style={{ backgroundColor: item.value }}
+                                onClick={() => setColor(item.value)}
+                                disabled={isBusy}
+                                title={item.label}
+                                aria-label={`Выбрать цвет ${item.label}`}
+                            />
+                        ))}
+                    </div>
 
                     <div className="tag-form-actions">
                         <button type="submit" disabled={isBusy}>
@@ -244,30 +247,37 @@ export function TagsSidebar({
                                         aria-label="Название тега"
                                         autoFocus
                                         disabled={isBusy}
+                                        className="tag-edit-input"
                                     />
 
-                                    <select
-                                        value={editingColor}
-                                        onChange={event => setEditingColor(event.target.value)}
-                                        aria-label="Цвет тега"
-                                        disabled={isBusy}
-                                    >
-                                        {supportedColors.map(value => (
-                                            <option key={value} value={value}>{value}</option>
+                                    <div className="color-picker-row">
+                                        {supportedColors.map(item => (
+                                            <button
+                                                key={item.value}
+                                                type="button"
+                                                className={`color-swatch ${editingColor === item.value ? 'selected' : ''}`}
+                                                style={{ backgroundColor: item.value }}
+                                                onClick={() => setEditingColor(item.value)}
+                                                disabled={isBusy}
+                                                title={item.label}
+                                                aria-label={`Выбрать цвет ${item.label}`}
+                                            />
                                         ))}
-                                    </select>
+                                    </div>
 
-                                    <button type="submit" aria-label="Сохранить" disabled={isBusy}>
-                                        <Check size={16} />
-                                    </button>
-                                    <button
-                                        type="button"
-                                        aria-label="Отменить"
-                                        onClick={() => setEditingTagId(null)}
-                                        disabled={isBusy}
-                                    >
-                                        <X size={16} />
-                                    </button>
+                                    <div className="tag-edit-actions">
+                                        <button type="submit" aria-label="Сохранить" disabled={isBusy}>
+                                            <Check size={16} />
+                                        </button>
+                                        <button
+                                            type="button"
+                                            aria-label="Отменить"
+                                            onClick={() => setEditingTagId(null)}
+                                            disabled={isBusy}
+                                        >
+                                            <X size={16} />
+                                        </button>
+                                    </div>
                                 </form>
                             ) : (
                                 <>

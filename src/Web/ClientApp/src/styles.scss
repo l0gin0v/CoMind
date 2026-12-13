@@ -354,13 +354,8 @@ button.danger,
   grid-template-columns: 180px 240px minmax(0, 1fr);
   gap: 1.5rem;
   min-height: calc(100vh - var(--header-height) - 4rem);
-}
-
-.tags-sidebar {
-  width: auto;
-  min-width: 0;
-  padding: 1rem;
-  border-right: 1px solid var(--pico-muted-border-color);
+  
+  margin-left: -2rem;
 }
 
 .notes-sidebar-header {
@@ -460,46 +455,6 @@ button.danger,
   color: var(--pico-muted-color);
 }
 
-@media (min-width: 768px) and (max-width: 1023px) {
-  .notes-workspace {
-    grid-template-columns: 180px minmax(0, 1fr);
-  }
-
-  .tags-sidebar {
-    grid-column: 1 / -1;
-    border-right: none;
-    border-bottom: 1px solid var(--pico-muted-border-color);
-  }
-}
-
-@media (max-width: 767px) {
-  .notes-workspace {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-  }
-
-  .notes-sidebar {
-    border-right: none;
-    border-bottom: 1px solid var(--pico-muted-border-color);
-    padding-right: 0;
-    padding-bottom: 1rem;
-  }
-
-  .notes-list {
-    display: flex;
-    gap: 0.5rem;
-    overflow-x: auto;
-
-    li {
-      flex-shrink: 0;
-    }
-  }
-
-  .notes-list-item {
-    width: auto;
-  }
-}
-
 .notes-mode-switch {
   display: flex;
   gap: 0.5rem;
@@ -525,7 +480,7 @@ button.danger,
 .tags-sidebar {
   width: 180px;
   min-width: 180px;
-  padding: 1rem;
+  padding: 1rem 1rem 1rem 0;
   border-right: 1px solid var(--pico-muted-border-color);
 }
 
@@ -634,29 +589,6 @@ button.danger,
   color: var(--pico-primary);
 }
 
-.tag-edit-form {
-  display: grid;
-  grid-template-columns: 1fr auto auto auto;
-  align-items: center;
-  gap: 0.3rem;
-  width: 100%;
-}
-
-.tag-edit-form input,
-.tag-edit-form select {
-  min-width: 0;
-  margin: 0;
-  padding: 0.35rem;
-  font-size: 0.8rem;
-}
-
-.tag-edit-form button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.3rem;
-}
-
 .connection-status {
   position: fixed;
   top: 12px;
@@ -675,5 +607,142 @@ button.danger,
   &.offline {
     color: #856404;
     background: #fff3cd;
+  }
+}
+
+.color-picker-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.25rem 0;
+}
+
+.color-swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  padding: 0;
+  box-shadow: none !important;
+  transition: transform 0.1s ease;
+
+  &:hover {
+    transform: scale(1.15);
+  }
+
+  &.selected {
+    border-color: var(--pico-primary);
+    box-shadow: 0 0 0 2px var(--pico-background-color), 0 0 0 3px var(--pico-primary) !important;
+  }
+}
+
+.tag-edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.5rem;
+  background: var(--pico-card-sectioning-background-color);
+  border-radius: var(--pico-border-radius);
+  border: 1px solid var(--pico-muted-border-color);
+}
+
+.tag-edit-input {
+  margin: 0;
+  padding: 0.35rem;
+  font-size: 0.85rem;
+  width: 100%;
+}
+
+.tag-edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+
+  button {
+    padding: 0.3rem 0.5rem;
+  }
+}
+
+.password-requirements {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+  margin-bottom: 1rem;
+  font-size: 0.85rem;
+
+  small {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    transition: color 0.2s ease;
+    margin: 0;
+  }
+
+  .invalid {
+    color: #E05C4D;
+  }
+
+  .valid {
+    color: #4CAF50;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .notes-workspace {
+    grid-template-columns: 180px minmax(0, 1fr);
+  }
+
+  .tags-sidebar {
+    grid-column: 1 / -1;
+    width: 100%;
+    min-width: 0;
+    border-right: none;
+    border-bottom: 1px solid var(--pico-muted-border-color);
+    padding: 1rem 0;
+  }
+  
+  .tags-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .notes-workspace {
+    display: flex !important;
+    flex-direction: column !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    gap: 1rem !important;
+  }
+
+  .notes-workspace * {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+  }
+
+  .tags-sidebar,
+  .notes-sidebar {
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 1rem !important;
+    border-right: none !important;
+    border-bottom: 1px solid var(--pico-muted-border-color);
+  }
+
+  .notes-editor {
+    width: 100% !important;
+    padding: 0 1rem !important;
+  }
+
+  #root > main {
+    padding-inline: 0 !important;
+    overflow-x: hidden !important;
   }
 }

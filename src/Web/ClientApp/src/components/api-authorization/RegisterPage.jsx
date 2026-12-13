@@ -4,6 +4,15 @@ import { useAuth } from './AuthContext';
 
 const MIN_PASSWORD_LENGTH = 6;
 
+function getPasswordChecks(password) {
+    return {
+        length: password.length >= MIN_PASSWORD_LENGTH,
+        uppercase: /[A-Z]/.test(password),
+        digit: /\d/.test(password),
+        special: /[^a-zA-Z0-9]/.test(password),
+    };
+}
+
 function validateEmail(value) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 }
@@ -42,11 +51,8 @@ export function RegisterPage() {
     const navigate = useNavigate();
 
     const emailValid = validateEmail(email);
-    const passwordValid =
-        password.length >= MIN_PASSWORD_LENGTH &&
-        /[A-Z]/.test(password) &&
-        /\d/.test(password) &&
-        /[^a-zA-Z0-9]/.test(password);
+    const passwordChecks = getPasswordChecks(password);
+    const passwordValid = Object.values(passwordChecks).every(Boolean);
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -104,17 +110,20 @@ export function RegisterPage() {
                     required
                 />
 
-                <small id="password-helper">
-                    Password must contain:
-                    <br />
-                    • At least 6 characters
-                    <br />
-                    • At least one uppercase letter
-                    <br />
-                    • At least one digit
-                    <br />
-                    • At least one special character
-                </small>
+                <div id="password-helper" className="password-requirements">
+                    <small className={passwordChecks.length ? 'valid' : 'invalid'}>
+                        {passwordChecks.length ? '✓' : '✗'} At least 6 characters
+                    </small>
+                    <small className={passwordChecks.uppercase ? 'valid' : 'invalid'}>
+                        {passwordChecks.uppercase ? '✓' : '✗'} At least one uppercase letter
+                    </small>
+                    <small className={passwordChecks.digit ? 'valid' : 'invalid'}>
+                        {passwordChecks.digit ? '✓' : '✗'} At least one digit
+                    </small>
+                    <small className={passwordChecks.special ? 'valid' : 'invalid'}>
+                        {passwordChecks.special ? '✓' : '✗'} At least one special character
+                    </small>
+                </div>
 
                 <button type="submit" disabled={isSubmitting}>
                     {isSubmitting ? 'Registering...' : 'Register'}
