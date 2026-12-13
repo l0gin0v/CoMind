@@ -354,13 +354,8 @@ button.danger,
   grid-template-columns: 180px 240px minmax(0, 1fr);
   gap: 1.5rem;
   min-height: calc(100vh - var(--header-height) - 4rem);
-}
-
-.tags-sidebar {
-  width: auto;
-  min-width: 0;
-  padding: 1rem;
-  border-right: 1px solid var(--pico-muted-border-color);
+  
+  margin-left: -2rem;
 }
 
 .notes-sidebar-header {
@@ -525,7 +520,7 @@ button.danger,
 .tags-sidebar {
   width: 180px;
   min-width: 180px;
-  padding: 1rem;
+  padding: 1rem 1rem 1rem 0;
   border-right: 1px solid var(--pico-muted-border-color);
 }
 
@@ -634,29 +629,6 @@ button.danger,
   color: var(--pico-primary);
 }
 
-.tag-edit-form {
-  display: grid;
-  grid-template-columns: 1fr auto auto auto;
-  align-items: center;
-  gap: 0.3rem;
-  width: 100%;
-}
-
-.tag-edit-form input,
-.tag-edit-form select {
-  min-width: 0;
-  margin: 0;
-  padding: 0.35rem;
-  font-size: 0.8rem;
-}
-
-.tag-edit-form button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.3rem;
-}
-
 .connection-status {
   position: fixed;
   top: 12px;
@@ -675,5 +647,60 @@ button.danger,
   &.offline {
     color: #856404;
     background: #fff3cd;
+  }
+}
+
+.color-picker-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.25rem 0;
+}
+
+.color-swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+  padding: 0;
+  box-shadow: none !important;
+  transition: transform 0.1s ease;
+
+  &:hover {
+    transform: scale(1.15);
+  }
+
+  &.selected {
+    border-color: var(--pico-primary);
+    box-shadow: 0 0 0 2px var(--pico-background-color), 0 0 0 3px var(--pico-primary) !important;
+  }
+}
+
+.tag-edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.5rem;
+  background: var(--pico-card-sectioning-background-color);
+  border-radius: var(--pico-border-radius);
+  border: 1px solid var(--pico-muted-border-color);
+}
+
+.tag-edit-input {
+  margin: 0;
+  padding: 0.35rem;
+  font-size: 0.85rem;
+  width: 100%;
+}
+
+.tag-edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+
+  button {
+    padding: 0.3rem 0.5rem;
   }
 }
