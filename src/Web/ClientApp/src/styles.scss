@@ -704,3 +704,28 @@ button.danger,
     padding: 0.3rem 0.5rem;
   }
 }
+
+.password-requirements {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 0.5rem;
+  margin-bottom: 1rem;
+  font-size: 0.85rem;
+
+  small {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    transition: color 0.2s ease;
+    margin: 0;
+  }
+
+  .invalid {
+    color: #E05C4D;
+  }
+
+  .valid {
+    color: #4CAF50;
+  }
+}
