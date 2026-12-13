@@ -1,5 +1,6 @@
 using CoMind.Infrastructure.Data;
 using Scalar.AspNetCore;
+using Microsoft.AspNetCore.HttpOverrides;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,6 +11,13 @@ builder.AddKeyVaultIfConfigured();
 builder.AddApplicationServices();
 builder.AddInfrastructureServices();
 builder.AddWebServices();
+
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+});
 
 var app = builder.Build();
 
@@ -24,18 +32,19 @@ else
     app.UseHsts();
 }
 
+app.UseForwardedHeaders();
+
+app.UseExceptionHandler();
+
 app.UseHttpsRedirection();
-app.UseCors(static builder => 
-    builder.AllowAnyMethod()
-        .AllowAnyHeader()
-        .AllowAnyOrigin());
+
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.UseFileServer();
 
 app.MapOpenApi();
 app.MapScalarApiReference();
-
-app.UseExceptionHandler(options => { });
 
 
 app.MapDefaultEndpoints();
@@ -44,3 +53,5 @@ app.MapEndpoints(typeof(Program).Assembly);
 app.MapFallbackToFile("index.html");
 
 app.Run();
+
+public partial class Program { }

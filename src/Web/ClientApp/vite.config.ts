@@ -24,7 +24,8 @@ export default defineConfig({
         }
       : undefined,
   },
-  build: {
-    outDir: 'build',
-  },
+    build: {
+        outDir: '../wwwroot',
+        emptyOutDir: false,
+    },
 });

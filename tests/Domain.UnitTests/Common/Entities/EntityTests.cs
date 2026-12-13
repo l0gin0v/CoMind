@@ -5,7 +5,8 @@ namespace CoMind.Domain.UnitTests.Common.Entities;
 public class EntityTests
 {
     private class TestEntity : Entity { }
-    public class TestEvent : Event { }
+
+    private record TestEvent : Event { }
 
     [Fact]
     public void AddDomainEvent_ShouldAddEventToCollection()
@@ -64,5 +65,23 @@ public class EntityTests
         
         // Проверяем интерфейс защиты
         entity.DomainEvents.Should().BeAssignableTo<IReadOnlyCollection<Event>>();
+    }
+    
+    
+    [Fact]
+    public void NewEntity_ShouldHaveNonEmptyId()
+    {
+        var entity = new TestEntity();
+
+        entity.Id.Should().NotBe(Guid.Empty);
+    }
+
+    [Fact]
+    public void NewEntities_ShouldHaveDifferentIds()
+    {
+        var first = new TestEntity();
+        var second = new TestEntity();
+
+        first.Id.Should().NotBe(second.Id);
     }
 }

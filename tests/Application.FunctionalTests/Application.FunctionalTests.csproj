@@ -1,41 +1,30 @@
+
 <Project Sdk="Microsoft.NET.Sdk">
 
-    <PropertyGroup>
-        <RootNamespace>CoMind.Application.FunctionalTests</RootNamespace>
-        <AssemblyName>CoMind.Application.FunctionalTests</AssemblyName>
-    </PropertyGroup>
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>CoMind.Application.FunctionalTests</RootNamespace>
+    <AssemblyName>CoMind.Application.FunctionalTests</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+  </PropertyGroup>
 
-    <ItemGroup>
-      <PackageReference Include="System.IdentityModel.Tokens.Jwt" />
-      <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
-      
-      <PackageReference Include="coverlet.collector">
-        <PrivateAssets>all</PrivateAssets>
-        <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-      </PackageReference>
-      <PackageReference Include="Moq" />
-      <PackageReference Include="Respawn" />
-      <PackageReference Include="Shouldly" />
-      <PackageReference Include="Aspire.Hosting.Testing" />
-    </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="coverlet.collector">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
 
-    <ItemGroup>
-      <Using Include="Aspire.Hosting" />
-      <Using Include="Aspire.Hosting.ApplicationModel" />
-      <Using Include="Aspire.Hosting.Testing" />
-    </ItemGroup>
-
-    <ItemGroup>
-        <ProjectReference Include="..\..\src\Shared\Shared.csproj" />
-        <ProjectReference Include="..\..\src\Web\Web.csproj" />
-        <ProjectReference Include="..\TestAppHost\TestAppHost.csproj" />
-    </ItemGroup>
-
-    <ItemGroup>
-      <Folder Include="Infrastructure\" />
-      <Folder Include="TodoItems\Commands\" />
-      <Folder Include="TodoLists\Commands\" />
-      <Folder Include="TodoLists\Queries\" />
-    </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Application\Application.csproj" />
+    <ProjectReference Include="..\..\src\Infrastructure\Infrastructure.csproj" />
+  </ItemGroup>
 
 </Project>

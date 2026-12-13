@@ -1,35 +1,23 @@
-﻿using CoMind.Application.Common.Interfaces;
-using MediatR.Pipeline;
+﻿using MediatR.Pipeline;
 using Microsoft.Extensions.Logging;
 
 namespace CoMind.Application.Common.Behaviours;
 
-public class LoggingBehaviour<TRequest> : IRequestPreProcessor<TRequest>
+public class LoggingBehaviour<TRequest>(
+    ILogger<TRequest> logger,
+    IUser user)
+    : IRequestPreProcessor<TRequest>
     where TRequest : notnull
 {
-    private readonly ILogger _logger;
-    private readonly IUser _user;
-    private readonly IIdentityService _identityService;
-
-    public LoggingBehaviour(ILogger<TRequest> logger, IUser user, IIdentityService identityService)
+    public Task Process(
+        TRequest request,
+        CancellationToken cancellationToken)
     {
-        _logger = logger;
-        _user = user;
-        _identityService = identityService;
-    }
+        logger.LogInformation(
+            "CoMind Request: {Name}, UserId: {UserId}",
+            typeof(TRequest).Name,
+            user.Id);
 
-    public async Task Process(TRequest request, CancellationToken cancellationToken)
-    {
-        var requestName = typeof(TRequest).Name;
-        var userId = _user.Id ?? string.Empty;
-        string? userName = string.Empty;
-
-        if (!string.IsNullOrEmpty(userId))
-        {
-            userName = await _identityService.GetUserNameAsync(userId);
-        }
-
-        _logger.LogInformation("CoMind Request: {Name} {@UserId} {@UserName} {@Request}",
-            requestName, userId, userName, request);
+        return Task.CompletedTask;
     }
 }

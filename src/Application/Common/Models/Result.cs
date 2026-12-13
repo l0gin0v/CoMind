@@ -8,9 +8,9 @@ public class Result
         Errors = errors.ToArray();
     }
 
-    public bool Succeeded { get; init; }
+    public bool Succeeded { get; }
 
-    public string[] Errors { get; init; }
+    public string[] Errors { get; }
 
     public static Result Success()
     {

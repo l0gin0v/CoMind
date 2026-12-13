@@ -1,9 +1,10 @@
-﻿<Project Sdk="Aspire.AppHost.Sdk/13.2.0">
+﻿<Project Sdk="Aspire.AppHost.Sdk/13.6.5">
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <RootNamespace>CoMind.AppHost</RootNamespace>
     <AssemblyName>CoMind.AppHost</AssemblyName>
+    <UserSecretsId>0165f37b-f069-4e91-a6ea-bfce77b083e1</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

@@ -1,4 +1,5 @@
 ﻿using CoMind.Infrastructure.Identity;
+using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -7,23 +8,43 @@ namespace CoMind.Web.Endpoints;
 
 public class Users : IEndpointGroup
 {
+    
     public static void Map(RouteGroupBuilder groupBuilder)
     {
+        groupBuilder.AddEndpointFilter<AntiforgeryEndpointFilter>();
+
+        groupBuilder.MapGet(
+                "/antiforgery-token",
+                GetAntiforgeryToken)
+            .WithSummary("Get an antiforgery token")
+            .AllowAnonymous();
+
         groupBuilder.MapIdentityApi<ApplicationUser>();
 
-        groupBuilder.MapPost(Logout, "logout").RequireAuthorization();
+        groupBuilder.MapPost(Logout, "logout")
+            .RequireAuthorization();
     }
 
     [EndpointSummary("Log out")]
     [EndpointDescription("Logs out the current user by clearing the authentication cookie.")]
-    public static async Task<Results<Ok, UnauthorizedHttpResult>> Logout(SignInManager<ApplicationUser> signInManager, [FromBody] object empty)
+    public static async Task<Ok> Logout(
+        SignInManager<ApplicationUser> signInManager)
     {
-        if (empty != null)
-        {
-            await signInManager.SignOutAsync();
-            return TypedResults.Ok();
-        }
+        await signInManager.SignOutAsync();
+        return TypedResults.Ok();
+    }
+    
+    public static IResult GetAntiforgeryToken(
+        IAntiforgery antiforgery,
+        HttpContext context)
+    {
+        context.Response.Headers.CacheControl = "no-store";
 
-        return TypedResults.Unauthorized();
+        var tokens = antiforgery.GetAndStoreTokens(context);
+
+        return Results.Ok(new
+        {
+            token = tokens.RequestToken
+        });
     }
 }

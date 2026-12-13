@@ -1,9 +1,30 @@
 namespace CoMind.Domain.ValueObjects;
 
-public class NoteContent : ValueObject
+public sealed class NoteContent : ValueObject
 {
-    protected override IEnumerable<object> GetEqualityComponents()
+    public string Markdown { get; }
+
+    private NoteContent(string markdown) => Markdown = markdown;
+
+    public static NoteContent Create(string? markdown)
     {
-        throw new NotImplementedException();
+        if (markdown is null)
+            throw new DomainException("Содержимое заметки не может быть null.");
+
+        markdown = markdown
+            .Replace("\r\n", "\n")
+            .Replace('\r', '\n');
+
+        return new NoteContent(markdown);
     }
+
+    protected override IEnumerable<object?> GetEqualityComponents()
+    {
+        yield return Markdown;
+    }
+
+    public override string ToString() => Markdown;
+
+    public static implicit operator string(NoteContent content)
+        => content.Markdown;
 }

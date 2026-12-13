@@ -1,6 +1,5 @@
 using Azure.Identity;
 using CoMind.Application.Common.Interfaces;
-using CoMind.Infrastructure.Data;
 using CoMind.Web.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -12,11 +11,23 @@ public static class DependencyInjection
     {
         builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
+        builder.Services.AddHttpContextAccessor();
+        
+        builder.Services.AddAntiforgery(options =>
+        {
+            options.HeaderName = "X-CSRF-TOKEN";
+
+            options.Cookie.Name = "__Host-CoMind-Antiforgery";
+            options.Cookie.HttpOnly = true;
+            options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+            options.Cookie.SameSite = SameSiteMode.Strict;
+            options.Cookie.Path = "/";
+        });
+        
         builder.Services.AddScoped<IUser, CurrentUser>();
 
-        builder.Services.AddHttpContextAccessor();
-
         builder.Services.AddExceptionHandler<ProblemDetailsExceptionHandler>();
+        builder.Services.AddProblemDetails();
 
         // Customise default API behaviour
         builder.Services.Configure<ApiBehaviorOptions>(options =>
@@ -26,11 +37,10 @@ public static class DependencyInjection
 
         builder.Services.AddOpenApi(options =>
         {
+            options.AddDocumentTransformer<CookieAuthenticationDocumentTransformer>();
             options.AddOperationTransformer<ApiExceptionOperationTransformer>();
             options.AddOperationTransformer<IdentityApiOperationTransformer>();
         });
-
-        builder.Services.AddCors();
     }
 
     public static void AddKeyVaultIfConfigured(this IHostApplicationBuilder builder)

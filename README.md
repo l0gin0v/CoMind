@@ -1,57 +1,92 @@
 ﻿# CoMind
 
-The project was generated using the [Clean.Architecture.Solution.Template](https://github.com/jasontaylordev/CleanArchitecture) version 10.8.0.
+**CoMind** — offline-first приложение для создания и хранения заметок. Поддерживает локальное хранение данных, работу без подключения к интернету и синхронизацию с сервером после восстановления соединения.
 
-## Build
+Клиентская часть реализована как Progressive Web App (PWA) на React. Серверная часть — ASP.NET Core Web API на .NET 10. Для хранения данных используется PostgreSQL.
 
-Run `dotnet build` to build the solution.
+## Требования
 
-## Run
+- .NET 10 SDK
+- Node.js и npm
+- PostgreSQL
 
-To run the application:
+Для установки PWA требуется HTTPS. При локальной разработке можно использовать HTTPS-профиль ASP.NET Core.
 
-```bash
-dotnet run --project .\src\AppHost
-```
+## Сборка
 
-The Aspire dashboard will open automatically, showing the application URLs and logs.
+### 1. Сборка клиентской части
 
-## Code Styles & Formatting
-
-The template includes [EditorConfig](https://editorconfig.org/) support to help maintain consistent coding styles for multiple developers working on the same project across various editors and IDEs. The **.editorconfig** file defines the coding styles applicable to this solution.
-
-## Code Scaffolding
-
-The template includes support to scaffold new commands and queries.
-
-Start in the `.\src\Application\` folder.
-
-Create a new command:
-
-```
-dotnet new ca-usecase --name CreateTodoList --feature-name TodoLists --usecase-type command --return-type int
-```
-
-Create a new query:
-
-```
-dotnet new ca-usecase -n GetTodos -fn TodoLists -ut query -rt TodosVm
-```
-
-If you encounter the error *"No templates or subcommands found matching: 'ca-usecase'."*, install the template and try again:
+Перейдите в директорию React-клиента:
 
 ```bash
-dotnet new install Clean.Architecture.Solution.Template::10.8.0
+cd src/Web/ClientApp
 ```
 
-## Test
+Установите зависимости:
 
-The solution contains unit, integration, and functional tests.
+```bash
+npm install
+```
 
-To run the tests:
+Соберите клиентское приложение:
+
+```bash
+npm run build
+```
+
+Результат сборки будет помещён в `src/Web/wwwroot` и будет использоваться ASP.NET Core для раздачи PWA.
+
+### 2. Сборка серверной части
+
+Из корневой директории решения выполните:
+
+```bash
+dotnet restore
+dotnet build
+```
+
+## Запуск
+
+Перед запуском убедитесь, что PostgreSQL доступен и строка подключения к базе данных настроена для вашего окружения.
+
+Из корневой директории решения выполните:
+
+```bash
+dotnet run --project src/Web/Web.csproj --launch-profile https
+```
+
+При стандартной локальной конфигурации приложение будет доступно по адресу:
+
+`https://localhost:7085`
+
+## Установка PWA
+
+CoMind можно установить как приложение непосредственно из браузера. Отдельный установщик не требуется.
+
+### Chromium / Google Chrome
+
+1. Откройте CoMind по HTTPS-адресу.
+2. Откройте меню браузера.
+3. Выберите «Установить CoMind» или «Установить страницу как приложение».
+4. Подтвердите установку.
+5. Запускайте CoMind через меню приложений или созданный ярлык.
+
+После установки приложение открывается в отдельном окне без обычной панели браузера.
+
+## Работа без интернета
+
+CoMind использует Service Worker для кэширования ресурсов приложения и IndexedDB для локального хранения данных.
+
+После первоначальной загрузки приложения пользователь может продолжать работать с заметками без подключения к интернету. Изменения сохраняются локально и отправляются на сервер после восстановления соединения.
+
+Для первоначальной установки и загрузки приложения необходимо подключение к интернету.
+
+## Тестирование
+
+Для запуска тестов из корневой директории решения выполните:
+
 ```bash
 dotnet test
 ```
 
-## Help
-To learn more about the template go to the [project website](https://cleanarchitecture.jasontaylor.dev). Here you can find additional guidance, request new features, report a bug, and discuss the template with other users.
+Решение содержит модульные, интеграционные и функциональные тесты.

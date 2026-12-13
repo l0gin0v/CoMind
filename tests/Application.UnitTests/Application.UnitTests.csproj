@@ -1,26 +1,22 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+﻿
+<Project Sdk="Microsoft.NET.Sdk">
 
-    <PropertyGroup>
-        <RootNamespace>CoMind.Application.UnitTests</RootNamespace>
-        <AssemblyName>CoMind.Application.UnitTests</AssemblyName>
-    </PropertyGroup>
+  <PropertyGroup>
+    <RootNamespace>CoMind.Application.UnitTests</RootNamespace>
+    <AssemblyName>CoMind.Application.UnitTests</AssemblyName>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
 
-    <ItemGroup>
-        <PackageReference Include="Azure.Identity" />
-        
-        <PackageReference Include="Moq" />
-        <PackageReference Include="Shouldly" />
-    </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Moq" />
+    <PackageReference Include="Shouldly" />
+  </ItemGroup>
 
-    <ItemGroup>
-        <ProjectReference Include="..\..\src\Application\Application.csproj" />
-        <ProjectReference Include="..\..\src\Infrastructure\Infrastructure.csproj" />
-    </ItemGroup>
-
-    <ItemGroup>
-      <Folder Include="Common\Behaviours\" />
-      <Folder Include="Common\Exceptions\" />
-      <Folder Include="Common\Mappings\" />
-    </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Application\Application.csproj" />
+  </ItemGroup>
 
 </Project>

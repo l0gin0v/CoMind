@@ -6,13 +6,13 @@ public class ValueObjectTests
 {
     private sealed class TestVo(params object?[] components) : ValueObject
     {
-        protected override IEnumerable<object> GetEqualityComponents()
-            => components.Select(c => c!);
+        protected override IEnumerable<object?> GetEqualityComponents()
+            => components;
     }
     
     private sealed class OtherVo(params object?[] c) : ValueObject
     {
-        protected override IEnumerable<object> GetEqualityComponents()
+        protected override IEnumerable<object?> GetEqualityComponents()
             => c.Select(x => x!);
     }
 
@@ -77,6 +77,15 @@ public class ValueObjectTests
         var b = new OtherVo("x");
 
         a.Equals(b).Should().BeFalse();
+    }
+    
+    [Fact]
+    public void Equals_ReturnsFalse_WhenComponentsHaveDifferentOrder()
+    {
+        var first = new TestVo("x", 1);
+        var second = new TestVo(1, "x");
+
+        first.Equals(second).Should().BeFalse();
     }
 
     [Fact]
